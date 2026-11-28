@@ -8,7 +8,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 PITCH = 0.1
-SHAPES = {"dot": {"half": 0.34 * PITCH, "base": 0.14}, "square": {"half": 0.4 * PITCH, "base": 0.2}}
+SHAPES = {"dot": {"half": 0.34 * PITCH, "base": 0.14}, "square": {"half": 0.4 * PITCH, "base": 0.2}, "squircle": {"half": 0.4 * PITCH, "base": 0.2}}
 BACKGROUND = (11, 11, 12)
 LABEL_INK = (216, 216, 220)
 FONT = "/System/Library/Fonts/SFNS.ttf"

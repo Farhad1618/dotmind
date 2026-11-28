@@ -18,7 +18,7 @@ test("exports 660 frames of 64 cells from the real renderer", () => {
 test("tours the three looks and carries each look's cell shape", () => {
   const { frames } = buildFrames();
   assert.deepEqual([frames[0], frames[420], frames[540]].map((f) => f.look), ["icons", "pixel", "classic"]);
-  assert.deepEqual([frames[0], frames[420], frames[540]].map((f) => f.shape), ["dot", "square", "dot"]);
+  assert.deepEqual([frames[0], frames[420], frames[540]].map((f) => f.shape), ["dot", "squircle", "dot"]);
   assert.equal(frames[490].label, "Debugging");
   assert.equal(frames[659].look, "icons");
 });
