@@ -164,7 +164,7 @@ tracker.push({ type: "finish" });
 
 ## Developing in this repo
 
-`dotmind` is a regular dependency (`^0.2.0`). Develop against the core in `../dotmind`: build it, then link it in with `npm run link:core`, which installs everything else from the lockfile and points `dotmind` at the local build without changing `package.json`:
+`dotmind` is a regular dependency (`^0.3.0`). Develop against the core in `../dotmind`: build it, then link it in with `npm run link:core`, which installs everything else from the lockfile and points `dotmind` at the local build without changing `package.json`:
 
 ```bash
 npm ci --prefix ../dotmind && npm run build --prefix ../dotmind

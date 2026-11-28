@@ -48,7 +48,7 @@
     "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },
   "dependencies": {
-    "dotmind": "^0.2.0"
+    "dotmind": "^0.3.0"
   },
   "peerDependencies": {
     "@shopify/react-native-skia": ">=2.0.0",
