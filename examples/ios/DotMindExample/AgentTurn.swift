@@ -14,8 +14,8 @@ final class AgentTurn: ObservableObject {
     private static let script: [Step] = {
         var steps = [
             Step(delay: .milliseconds(500), event: .start),
-            Step(delay: .milliseconds(900), event: .thinking(chars: 140)),
-            Step(delay: .milliseconds(900), event: .thinking(chars: 220)),
+            Step(delay: .milliseconds(900), event: .reasoning(chars: 140)),
+            Step(delay: .milliseconds(900), event: .reasoning(chars: 220)),
             Step(delay: .milliseconds(600), event: .tool(name: "web_search", id: "search")),
             Step(delay: .milliseconds(2600), event: .toolResult(id: "search")),
             Step(delay: .milliseconds(1100), event: .thinking(chars: 90)),

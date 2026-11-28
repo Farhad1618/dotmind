@@ -15,3 +15,5 @@ local.properties
 .idea/
 example/ios/Flutter/ephemeral/
 examples/ios/*.xcodeproj/
+scripts/film/out/
+.superpowers/

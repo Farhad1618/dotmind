@@ -4,9 +4,9 @@ Jetpack Compose port of dotmind. It shows a dot-matrix status indicator that fol
 
 | Module | Artifact | What it holds |
 |---|---|---|
-| `core` | `io.github.farhad1618:dotmind-core:0.2.0` | Pure Kotlin/JVM. `Phase`, `ToolKind`, `Activity`, `AgentEvent`, `classifyTool`, labels, `sceneFor`, looks (`Look`, `LOOKS`, `CLASSIC_SCENES`), cell shapes (`DotShape`), the 26 patterns, `DotRenderer` (clock, energy, per-scene progress origin, smoothstep cross-fade), `ActivityTracker` with a `StateFlow` |
-| `adapters` | `io.github.farhad1618:dotmind-adapters:0.2.0` | Pure Kotlin. Anthropic Messages streaming events, OpenAI Responses events and Chat Completions chunks, as kotlinx.serialization models or `JsonObject` input, plus `Flow` followers |
-| `compose` | `io.github.farhad1618:dotmind-compose:0.2.0` | Android library. The `@Composable DotMind` |
+| `core` | `io.github.farhad1618:dotmind-core:0.3.0` | Pure Kotlin/JVM. `Phase`, `ToolKind`, `Activity`, `AgentEvent`, `classifyTool`, labels, `sceneFor`, looks (`Look`, `LOOKS`, `CLASSIC_SCENES`), cell shapes (`DotShape`), the 29 patterns, `DotRenderer` (clock, energy, per-scene progress origin, smoothstep cross-fade), `ActivityTracker` with a `StateFlow` |
+| `adapters` | `io.github.farhad1618:dotmind-adapters:0.3.0` | Pure Kotlin. Anthropic Messages streaming events, OpenAI Responses events and Chat Completions chunks, as kotlinx.serialization models or `JsonObject` input, plus `Flow` followers |
+| `compose` | `io.github.farhad1618:dotmind-compose:0.3.0` | Android library. The `@Composable DotMind` |
 
 `core` and `adapters` have no Android or UI imports, so they work on a server or in a plain JVM test as well.
 
@@ -27,8 +27,8 @@ repositories {
 }
 
 dependencies {
-    implementation("io.github.farhad1618:dotmind-compose:0.2.0")
-    implementation("io.github.farhad1618:dotmind-adapters:0.2.0")
+    implementation("io.github.farhad1618:dotmind-compose:0.3.0")
+    implementation("io.github.farhad1618:dotmind-adapters:0.3.0")
 }
 ```
 
@@ -95,7 +95,7 @@ DotMind(Phase.IDLE, scene = Scene.EMBER, label = "Thinking")
 
 ### Looks
 
-A look swaps the pictures for some states, the cell shape and whether the pill glows. The same tracker and labels drive every look.
+A look swaps the pictures for some states, the cell shape and whether it glows. The same tracker and labels drive every look.
 
 ```kotlin
 DotMind(tracker, look = Look.ICONS)
@@ -108,7 +108,7 @@ DotMind(tracker, look = Look.ICONS, scenes = mapOf(SceneKey.THINKING to Scene.OR
 |---|---|---|---|
 | `Look.CLASSIC` | none | `DotShape.DOT` | off |
 | `Look.ICONS` | thinking: neural, done: verified, search: magnifier, translate: glyph, compute: sort, deploy: rocket | `DotShape.DOT` | on |
-| `Look.PIXEL` | debug: bug, code: blocks, search: scan | `DotShape.SQUARE` | off |
+| `Look.PIXEL` | debug: bug, code: blocks, search: scan, file: lines | `DotShape.SQUIRCLE` | off |
 
 The scene for a state is picked in this order: the `scene` parameter, then the `scenes` map (keyed by `SceneKey`, for example `SceneKey.TOOL_DEBUG`), then the look, then the classic table. `Look.fromId` returns `Look.CLASSIC` for a name it does not know. `sceneFor(activity, look, overrides)` and `sceneKey(activity)` in `core` do the same outside Compose.
 
@@ -149,7 +149,7 @@ The Vercel AI SDK adapter from the web package is not ported, because `useChat` 
 | Parameter | Default | |
 |---|---|---|
 | `activity` / `phase` / `tracker` | | What to show |
-| `variant` | `DotMindVariant.Pill` | `Pill` or `Bare` (no background, for inline use) |
+| `variant` | `DotMindVariant.Bare` | `Bare` (dots and label on your own background) or `Pill` (dark capsule) |
 | `size` | `28.dp` | Matrix side |
 | `label` | from state | Fixed text |
 | `showLabel` | `true` | `false` hides the text. It is still announced |
@@ -157,11 +157,11 @@ The Vercel AI SDK adapter from the web package is not ported, because `useChat` 
 | `palette` | | e.g. `mapOf(Scene.RADAR to Rgb(0, 200, 120))` |
 | `scene` | from state | Force one scene |
 | `look` | `Look.CLASSIC` | `CLASSIC`, `ICONS` or `PIXEL` |
-| `shape` | from the look | `DotShape.DOT` (round, 14% base alpha) or `DotShape.SQUARE` (rounded squares, 20% base alpha) |
+| `shape` | from the look | `DotShape.DOT` (round, 14% base alpha) `DotShape.SQUARE` (rounded squares, 20% base alpha) or `DotShape.SQUIRCLE` (continuous corners, 20% base alpha) |
 | `scenes` | | Per-state scene overrides, e.g. `mapOf(SceneKey.TOOL_DEBUG to Scene.BUG)` |
 | `aura` | from the look | `true` or `false` turns the glow on or off whatever the look says |
 | `reducedMotion` | system setting | Shows one still frame per state |
-| `colors` | `DotMindDefaults.Colors` | Pill background, edge, well, label ink and shimmer peak |
+| `colors` | `DotMindDefaults.colors(variant)` | Bare: no well, label in black or white by system theme. Pill: `DotMindDefaults.Colors` |
 | `textStyle` | `DotMindDefaults.LabelStyle` | Label font; the pill spacing scales with its size |
 | `shimmerDuration` | `DotMindDefaults.ShimmerDuration` (2.4 s) | One sweep of the label shimmer, like `--dm-shimmer` on the web |
 

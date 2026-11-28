@@ -29,6 +29,10 @@ struct DotMindConfiguration: Hashable {
         palette[scene] ?? scene.defaultColor
     }
 
+    func palette(for scene: SceneName) -> RGB? {
+        palette[scene]
+    }
+
     func visibleText(for activity: Activity) -> String {
         switch label {
         case .automatic: labelFor(activity, labels: labels)

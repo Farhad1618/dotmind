@@ -41,7 +41,7 @@ export function createOpenAIResponsesTranslator(): (event: OpenAIResponsesEvent)
         return [{ type: "start" }];
       case "response.output_item.added": {
         if (!item) return [];
-        if (item.type === "reasoning") return [{ type: "thinking" }];
+        if (item.type === "reasoning") return [{ type: "reasoning" }];
         if (item.type === "message") return [{ type: "text", chars: 0 }];
         if (item.type === "mcp_approval_request") return [{ type: "approval", name: item.name, id: item.id }];
         const name = toolName(item);
@@ -53,7 +53,7 @@ export function createOpenAIResponsesTranslator(): (event: OpenAIResponsesEvent)
         return [];
       case "response.reasoning_summary_text.delta":
       case "response.reasoning_text.delta":
-        return [{ type: "thinking", chars: event.delta?.length ?? 0 }];
+        return [{ type: "reasoning", chars: event.delta?.length ?? 0 }];
       case "response.output_text.delta":
       case "response.refusal.delta":
         return [{ type: "text", chars: event.delta?.length ?? 0 }];
@@ -96,7 +96,7 @@ export function createChatCompletionsTranslator(): (chunk: ChatCompletionChunk) 
     const choice = chunk.choices?.[0];
     const d = choice?.delta;
     const reasoning = d?.reasoning ?? d?.reasoning_content;
-    if (reasoning) out.push({ type: "thinking", chars: reasoning.length });
+    if (reasoning) out.push({ type: "reasoning", chars: reasoning.length });
     for (const call of d?.tool_calls ?? []) {
       if (call.function?.name) out.push({ type: "tool", name: call.function.name, id: call.id });
       if (call.function?.arguments) out.push({ type: "tool-input", chars: call.function.arguments.length });

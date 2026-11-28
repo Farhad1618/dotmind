@@ -1,4 +1,4 @@
-import { mount, type DotMindController } from "./mount.ts";
+import { mount, variantFromAttribute, type DotMindController } from "./mount.ts";
 import type { ActivityTracker } from "./tracker.ts";
 import type { Activity, DotMindOptions, Look, Phase, SceneMap, SceneName, Shape, ToolKind } from "./types.ts";
 import { classifyTool } from "./tools.ts";
@@ -64,7 +64,7 @@ export class DotMindElement extends Base {
     const size = Number(this.getAttribute("size"));
     const aura = this.getAttribute("aura");
     return {
-      variant: this.getAttribute("variant") === "bare" ? ("bare" as const) : ("pill" as const),
+      variant: variantFromAttribute(this.getAttribute("variant")),
       size: Number.isFinite(size) && size > 0 ? size : 28,
       label: label === null ? undefined : label === "" ? (false as const) : label,
       scene: (this.getAttribute("scene") as SceneName | null) ?? undefined,

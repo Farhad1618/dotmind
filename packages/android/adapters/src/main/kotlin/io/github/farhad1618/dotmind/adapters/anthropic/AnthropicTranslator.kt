@@ -27,7 +27,7 @@ public class AnthropicTranslator : StreamTranslator<AnthropicStreamEvent> {
     private fun blockStarted(block: AnthropicContentBlock): List<AgentEvent> {
         val name = block.name
         return when {
-            block.type == "thinking" || block.type == "redacted_thinking" -> listOf(AgentEvent.Thinking())
+            block.type == "thinking" || block.type == "redacted_thinking" -> listOf(AgentEvent.Reasoning())
             block.type == "text" -> listOf(AgentEvent.Text(0))
             block.type in TOOL_CALL_BLOCKS && !name.isNullOrEmpty() -> listOf(AgentEvent.Tool(name, block.id))
             block.type.endsWith("_tool_result") -> listOf(AgentEvent.ToolResult(block.toolUseId, failed(block)))
@@ -36,7 +36,7 @@ public class AnthropicTranslator : StreamTranslator<AnthropicStreamEvent> {
     }
 
     private fun deltaOf(delta: AnthropicDelta?): List<AgentEvent> = when (delta?.type) {
-        "thinking_delta" -> listOf(AgentEvent.Thinking(delta.thinking?.length ?: 0))
+        "thinking_delta" -> listOf(AgentEvent.Reasoning(delta.thinking?.length ?: 0))
         "text_delta" -> listOf(AgentEvent.Text(delta.text?.length ?: 0))
         "input_json_delta" -> listOf(AgentEvent.ToolInput(delta.partialJson?.length ?: 0))
         else -> emptyList()

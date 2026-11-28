@@ -25,6 +25,8 @@ public object Patterns {
         Scene.ORBIT -> Orbit
         Scene.SERPENT -> Serpent
         Scene.PULSE -> Pulse
+        Scene.FORK -> Fork
+        Scene.SPIRAL -> Spiral
         Scene.NEURAL -> Neural
         Scene.MAGNIFIER -> Magnifier
         Scene.GLYPH -> Glyph
@@ -34,5 +36,6 @@ public object Patterns {
         Scene.BUG -> Bug
         Scene.BLOCKS -> Blocks
         Scene.SCAN -> Scan
+        Scene.LINES -> Lines
     }
 }

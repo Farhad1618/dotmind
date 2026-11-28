@@ -1,5 +1,4 @@
 import { Canvas, LinearGradient, matchFont, Text } from "@shopify/react-native-skia";
-import type { RGB } from "dotmind";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { View, type LayoutChangeEvent, type ViewStyle } from "react-native";
 import {
@@ -28,12 +27,10 @@ import type { DotMindTheme } from "./theme.ts";
 export interface ShimmerLabelProps {
   text: string;
   mode: ShimmerMode;
-  glow: RGB;
+  glow: string;
   theme: DotMindTheme;
   fontSize: number;
 }
-
-const rgb = (color: RGB) => `rgb(${color[0]},${color[1]},${color[2]})`;
 
 export function ShimmerLabel({ text, mode, glow, theme, fontSize }: ShimmerLabelProps) {
   const font = useMemo(() => matchFont({ fontFamily: theme.fontFamily, fontSize, fontWeight: "500" }), [theme.fontFamily, fontSize]);
@@ -48,8 +45,8 @@ export function ShimmerLabel({ text, mode, glow, theme, fontSize }: ShimmerLabel
   const height = labelHeight(fontSize);
   const baseline = useMemo(() => centeredBaseline(font, height), [font, height]);
   const colors = useMemo(
-    () => [theme.ink, theme.ink, theme.peak, rgb(glow), theme.ink, theme.ink],
-    [theme.ink, theme.peak, glow[0], glow[1], glow[2]],
+    () => [theme.ink, theme.ink, theme.peak, glow, theme.ink, theme.ink],
+    [theme.ink, theme.peak, glow],
   );
   const frame = useMemo<ViewStyle>(() => ({ width: full, height, flexShrink: 1, minWidth: 0, overflow: "hidden" }), [full, height]);
   const size = useMemo(() => ({ width, height }), [width, height]);

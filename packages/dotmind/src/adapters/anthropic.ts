@@ -28,7 +28,7 @@ export function createAnthropicTranslator(): (event: AnthropicStreamEvent) => Ag
       case "content_block_start": {
         const block = event.content_block;
         if (!block) return [];
-        if (block.type === "thinking" || block.type === "redacted_thinking") return [{ type: "thinking" }];
+        if (block.type === "thinking" || block.type === "redacted_thinking") return [{ type: "reasoning" }];
         if (block.type === "text") return [{ type: "text", chars: 0 }];
         if (TOOL_CALL_BLOCKS.has(block.type) && block.name) return [{ type: "tool", name: block.name, id: block.id }];
         if (block.type.endsWith("_tool_result")) return [{ type: "tool-result", id: block.tool_use_id, error: resultFailed(block) }];
@@ -36,7 +36,7 @@ export function createAnthropicTranslator(): (event: AnthropicStreamEvent) => Ag
       }
       case "content_block_delta": {
         const d = event.delta;
-        if (d?.type === "thinking_delta") return [{ type: "thinking", chars: d.thinking?.length ?? 0 }];
+        if (d?.type === "thinking_delta") return [{ type: "reasoning", chars: d.thinking?.length ?? 0 }];
         if (d?.type === "text_delta") return [{ type: "text", chars: d.text?.length ?? 0 }];
         if (d?.type === "input_json_delta") return [{ type: "tool-input", chars: d.partial_json?.length ?? 0 }];
         return [];

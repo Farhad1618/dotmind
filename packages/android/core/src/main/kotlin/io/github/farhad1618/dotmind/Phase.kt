@@ -3,6 +3,7 @@ package io.github.farhad1618.dotmind
 public enum class Phase(public val id: String) {
     IDLE("idle"),
     THINKING("thinking"),
+    REASONING("reasoning"),
     TOOL("tool"),
     WRITING("writing"),
     WAITING("waiting"),

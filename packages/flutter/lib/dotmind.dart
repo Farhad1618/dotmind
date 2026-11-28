@@ -4,7 +4,8 @@ export 'src/core/cell_shape.dart';
 export 'src/core/labels.dart';
 export 'src/core/look.dart';
 export 'src/core/looks.dart';
-export 'src/core/patterns/catalog.dart' show patternFor, sceneColor, sceneColors;
+export 'src/core/patterns/catalog.dart'
+    show driftedColor, patternFor, sceneColor, sceneColors, sceneDrift, sceneDriftSeconds, sceneDrifts;
 export 'src/core/patterns/grid.dart' show cellCount, gridSize;
 export 'src/core/patterns/pattern.dart';
 export 'src/core/phase.dart';

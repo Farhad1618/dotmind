@@ -13,6 +13,9 @@ const List<Scene> newScenes = [
   Scene.bug,
   Scene.blocks,
   Scene.scan,
+  Scene.lines,
+  Scene.fork,
+  Scene.spiral,
 ];
 
 Activity tool(ToolKind kind) => Activity(Phase.tool, kind: kind);
@@ -117,7 +120,10 @@ void main() {
     expect(sceneFor(tool(ToolKind.debug), look: Look.pixel), Scene.bug);
     expect(sceneFor(tool(ToolKind.code), look: Look.pixel), Scene.blocks);
     expect(sceneFor(tool(ToolKind.search), look: Look.pixel), Scene.scan);
+    expect(sceneFor(tool(ToolKind.file), look: Look.pixel), Scene.lines);
     expect(sceneFor(const Activity(Phase.thinking), look: Look.pixel), Scene.comet);
+    expect(sceneFor(const Activity(Phase.reasoning)), Scene.fork);
+    expect(sceneFor(tool(ToolKind.memory)), Scene.spiral);
   });
 
   test('every look covers every state and carries its shape and aura', () {
@@ -125,7 +131,7 @@ void main() {
     for (final look in Look.values) {
       expect(looks[look], isNotNull, reason: look.name);
     }
-    expect(lookDefinition(Look.pixel).shape, CellShape.square);
+    expect(lookDefinition(Look.pixel).shape, CellShape.squircle);
     expect(lookDefinition(Look.icons).shape, CellShape.dot);
     expect(lookDefinition(Look.classic).shape, CellShape.dot);
     expect(lookDefinition(Look.icons).aura, isTrue);
@@ -156,5 +162,6 @@ void main() {
   test('shape geometry matches the spec', () {
     expect([CellShape.dot.size, CellShape.dot.corner, CellShape.dot.base], [0.68, 0.5, 0.14]);
     expect([CellShape.square.size, CellShape.square.corner, CellShape.square.base], [0.8, 0.22, 0.2]);
+    expect([CellShape.squircle.size, CellShape.squircle.corner, CellShape.squircle.base], [0.8, 0.2237, 0.2]);
   });
 }

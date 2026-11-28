@@ -6,9 +6,12 @@ export interface ShapeGeometry {
   base: number;
 }
 
+export const SQUIRCLE_HANDLE = 0.988;
+
 export const SHAPES: Record<Shape, ShapeGeometry> = {
   dot: { size: 0.68, corner: 0.5, base: 0.14 },
   square: { size: 0.8, corner: 0.22, base: 0.2 },
+  squircle: { size: 0.8, corner: 0.2237, base: 0.2 },
 };
 
 export function shapeGeometry(shape: Shape | undefined): ShapeGeometry {
@@ -16,6 +19,16 @@ export function shapeGeometry(shape: Shape | undefined): ShapeGeometry {
 }
 
 export function traceCell(ctx: CanvasRenderingContext2D, x: number, y: number, half: number, shape: Shape): void {
+  if (shape === "squircle") {
+    const k = half * SQUIRCLE_HANDLE;
+    ctx.moveTo(x + half, y);
+    ctx.bezierCurveTo(x + half, y + k, x + k, y + half, x, y + half);
+    ctx.bezierCurveTo(x - k, y + half, x - half, y + k, x - half, y);
+    ctx.bezierCurveTo(x - half, y - k, x - k, y - half, x, y - half);
+    ctx.bezierCurveTo(x + k, y - half, x + half, y - k, x + half, y);
+    ctx.closePath();
+    return;
+  }
   if (shape !== "square") {
     ctx.moveTo(x + half, y);
     ctx.arc(x, y, half, 0, Math.PI * 2);

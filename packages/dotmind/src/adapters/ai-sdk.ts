@@ -64,7 +64,7 @@ export function aiSdkActivity(
   if (status === "ready") return assistant ? { phase: "done", progress } : { phase: "idle" };
 
   if (!live) return { phase: "thinking", progress };
-  if (live.type === "reasoning") return { phase: "thinking", progress };
+  if (live.type === "reasoning") return { phase: "reasoning", progress };
   if (live.type === "text") return { phase: "writing", progress };
   return { phase: "thinking", progress };
 }

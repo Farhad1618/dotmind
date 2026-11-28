@@ -19,6 +19,23 @@ internal object Cells {
         for (y in GRID - 1 downTo 0) add(cellAt(0, y))
     }.toIntArray()
 
+    val SPIRAL: IntArray = buildList {
+        var x0 = 0
+        var y0 = 0
+        var x1 = GRID - 1
+        var y1 = GRID - 1
+        while (x0 <= x1 && y0 <= y1) {
+            for (x in x0..x1) add(cellAt(x, y0))
+            for (y in y0 + 1..y1) add(cellAt(x1, y))
+            for (x in x1 - 1 downTo x0) add(cellAt(x, y1))
+            for (y in y1 - 1 downTo y0 + 1) add(cellAt(x0, y))
+            x0++
+            y0++
+            x1--
+            y1--
+        }
+    }.toIntArray()
+
     val CODE: IntArray = bitmap(
         "........",
         "..#..#..",

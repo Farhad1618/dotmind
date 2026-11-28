@@ -8,5 +8,6 @@ public enum ToolKind: String, CaseIterable, Codable, Hashable, Sendable {
     case translate
     case deploy
     case debug
+    case memory
     case generic
 }

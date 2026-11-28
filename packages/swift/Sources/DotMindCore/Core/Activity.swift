@@ -23,6 +23,7 @@ public struct Activity: Codable, Hashable, Sendable {
 extension Activity {
     public static let idle = Activity(phase: .idle)
     public static let thinking = Activity(phase: .thinking)
+    public static let reasoning = Activity(phase: .reasoning)
     public static let writing = Activity(phase: .writing)
     public static let waiting = Activity(phase: .waiting)
     public static let error = Activity(phase: .error)

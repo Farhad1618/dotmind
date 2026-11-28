@@ -10,6 +10,7 @@ public enum class ToolKind(public val id: String) {
     TRANSLATE("translate"),
     DEPLOY("deploy"),
     DEBUG("debug"),
+    MEMORY("memory"),
     GENERIC("generic");
 
     public companion object {

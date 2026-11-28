@@ -40,6 +40,7 @@ const TextStyle _body = TextStyle(fontSize: 15, height: 1.55, letterSpacing: 0, 
 
 const List<Activity> _states = [
   Activity(Phase.thinking),
+  Activity(Phase.reasoning),
   Activity(Phase.tool, tool: 'web_search'),
   Activity(Phase.tool, tool: 'web_fetch'),
   Activity(Phase.tool, tool: 'bash'),
@@ -49,6 +50,7 @@ const List<Activity> _states = [
   Activity(Phase.tool, tool: 'translate_text'),
   Activity(Phase.tool, tool: 'deploy_service'),
   Activity(Phase.tool, tool: 'set_breakpoint'),
+  Activity(Phase.tool, tool: 'save_memory'),
   Activity(Phase.tool, tool: 'get_weather'),
   Activity(Phase.writing),
   Activity(Phase.waiting, tool: 'deploy_config'),
@@ -69,12 +71,12 @@ const List<Scene> _ambient = [
 
 const List<Scene> _iconScenes = [Scene.neural, Scene.magnifier, Scene.glyph, Scene.sort, Scene.rocket, Scene.verified];
 
-const List<Scene> _pixelScenes = [Scene.bug, Scene.blocks, Scene.scan];
+const List<Scene> _pixelScenes = [Scene.bug, Scene.blocks, Scene.scan, Scene.lines];
 
 const Map<Look, String> _lookBlurbs = {
   Look.classic: 'Round dots, no glow. The scenes the indicator started with.',
   Look.icons: 'Pictures for the big moments: a firing network while it thinks, a magnifier while it searches.',
-  Look.pixel: 'Square cells and arcade sprites: a bug while it debugs, falling blocks while code runs.',
+  Look.pixel: 'Squircle cells and arcade sprites: a bug while it debugs, falling blocks while code runs.',
 };
 
 String _describe(Activity activity) {
@@ -154,7 +156,7 @@ class _GalleryPageState extends State<GalleryPage> {
               ],
             ),
             const SizedBox(height: 48),
-            const _Section(title: 'Pixel', blurb: 'The scenes of the pixel look, drawn in square cells.'),
+            const _Section(title: 'Pixel', blurb: 'The scenes of the pixel look, drawn in squircle cells.'),
             _CellGrid(
               children: [
                 for (final scene in _pixelScenes)
@@ -181,10 +183,10 @@ class _GalleryPageState extends State<GalleryPage> {
               runSpacing: 8,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text('Inline, without the pill', style: _body),
+                Text('In the pill', style: _body),
                 DotMind(
                   activity: Activity(Phase.thinking),
-                  variant: DotMindVariant.bare,
+                  variant: DotMindVariant.pill,
                   size: 18,
                   style: DotMindStyle(textStyle: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, height: 1.2)),
                 ),
@@ -206,6 +208,9 @@ String _labelFor(Scene scene) => switch (scene) {
   Scene.verified => 'Done',
   Scene.bug => 'Debugging',
   Scene.blocks => 'Running code',
+  Scene.lines => 'Reading files',
+  Scene.fork => 'Reasoning',
+  Scene.spiral => 'Remembering',
   _ => scene.name,
 };
 

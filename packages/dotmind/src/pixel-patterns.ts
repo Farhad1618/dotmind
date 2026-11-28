@@ -22,20 +22,23 @@ const BUG_LEGS: readonly Cell[][] = [
   [[0, 3], [7, 3], [0, 5], [7, 5], [1, 7], [6, 7]],
   [[0, 4], [7, 4], [0, 6], [7, 6], [2, 7], [5, 7]],
 ];
-const BUG_BODY = [...BUG_HEAD, ...BUG_ABDOMEN];
-const BUG_SPRITE = [...BUG_BODY, ...BUG_ANTENNAE, ...BUG_LEGS[0]];
 const BUG_PERIOD = 6.3;
-const BUG_SPARKLE = 0.9;
-const BUG_SCAN = 1.6;
-const BUG_FORM = 2.5;
+const BUG_FORM = 1.4;
 const BUG_FADE = 5.2;
+const BUG_SCAN_ROW = 0.2;
+const BUG_GLITCH = 0.35;
+const BUG_ROW = new Float32Array(8);
 
 function sparkle(o: Float32Array, t: number, amount: number): void {
-  const k = Math.floor(t / 0.35);
+  const k = Math.floor(t / BUG_GLITCH);
   for (let i = 0; i < 64; i++) {
     if (hash(i, k) > 1 - 0.14 * amount) o[i] = Math.max(o[i], 0.35 + 0.6 * hash(i, k + 0.5));
   }
 }
+
+const LINE_WIDTHS = [8, 6, 7, 5];
+const LINE_READ = 0.45;
+const LINE_CYCLE = LINE_READ * LINE_WIDTHS.length + 0.6;
 
 interface Piece {
   cells: Cell[];
@@ -92,40 +95,32 @@ export const PIXEL_PATTERNS: Record<PixelScene, Pattern> = {
   bug(t, o) {
     o.fill(0);
     const u = mod(t, BUG_PERIOD);
-    if (u < BUG_SPARKLE) {
-      sparkle(o, t, 1);
-      return;
-    }
-    if (u < BUG_SCAN) {
-      sparkle(o, t, 0.6);
-      const row = Math.floor(((u - BUG_SPARKLE) / (BUG_SCAN - BUG_SPARKLE)) * 8);
-      for (let x = 0; x < 8; x++) {
-        light(o, x, row, 1);
-        light(o, x, row - 1, 0.45);
-      }
-      return;
-    }
+    const presence = u < BUG_FORM ? u / BUG_FORM : u < BUG_FADE ? 1 : 1 - (u - BUG_FADE) / (BUG_PERIOD - BUG_FADE);
+    sparkle(o, t, 1 - 0.7 * presence);
     const legs = BUG_LEGS[Math.floor(t / 0.3) % 2];
-    if (u < BUG_FORM) {
-      const s = (u - BUG_SCAN) / (BUG_FORM - BUG_SCAN);
-      sparkle(o, t, 1 - s);
-      for (const [x, y] of BUG_SPRITE) if (hash(at(x, y), 21) < s * 1.15) light(o, x, y, 0.85);
-      return;
+    const solid = presence * 1.15;
+    const dim = 0.5 + 0.5 * presence;
+    for (const [x, y] of BUG_HEAD) if (hash(at(x, y), 21) < solid) light(o, x, y, 0.95 * dim);
+    for (const [x, y] of BUG_ABDOMEN) if (hash(at(x, y), 21) < solid) light(o, x, y, (x === 3 || x === 4 ? 0.6 : 0.85) * dim);
+    for (const [x, y] of BUG_ANTENNAE) if (hash(at(x, y), 21) < solid) light(o, x, y, 0.8 * dim);
+    for (const [x, y] of legs) if (hash(at(x, y), 21) < solid) light(o, x, y, 0.8 * dim);
+    if (presence >= 1) {
+      const blink = u > 3.9 && u < 4.08;
+      for (const [x, y] of BUG_EYES) o[at(x, y)] = blink ? 0.95 : 1.5;
     }
-    if (u >= BUG_FADE) {
-      const s = (u - BUG_FADE) / (BUG_PERIOD - BUG_FADE);
-      sparkle(o, t, s);
-      for (const [x, y] of BUG_SPRITE) if (hash(at(x, y), 21) >= s) light(o, x, y, 0.85 * (1 - s * 0.5));
-      return;
+    const row = Math.floor(mod(t, BUG_SCAN_ROW * 8) / BUG_SCAN_ROW);
+    for (let x = 0; x < 8; x++) {
+      const i = at(x, row);
+      o[i] = o[i] > 0.3 ? Math.min(1.5, o[i] + 0.45) : 0.5;
+      if (row > 0 && o[i - 8] < 0.22) o[i - 8] = 0.22;
     }
-    for (const [x, y] of BUG_HEAD) light(o, x, y, 0.95);
-    for (const [x, y] of BUG_ABDOMEN) light(o, x, y, x === 3 || x === 4 ? 0.6 : 0.85);
-    for (const [x, y] of BUG_ANTENNAE) light(o, x, y, 0.8);
-    for (const [x, y] of legs) light(o, x, y, 0.8);
-    const blink = u > 3.9 && u < 4.08;
-    for (const [x, y] of BUG_EYES) o[at(x, y)] = blink ? 0.95 : 1.5;
-    const [px, py] = BUG_ABDOMEN[Math.floor(hash(Math.floor(t / 0.35), 23) * BUG_ABDOMEN.length)];
-    light(o, px, py, 1.3);
+    const k = Math.floor(t / BUG_GLITCH);
+    if (hash(k, 29) > 0.55) {
+      const y = Math.floor(hash(k, 31) * 8);
+      const shift = hash(k, 37) > 0.5 ? 1 : -1;
+      for (let x = 0; x < 8; x++) BUG_ROW[x] = o[at(mod(x - shift, 8), y)];
+      for (let x = 0; x < 8; x++) o[at(x, y)] = BUG_ROW[x];
+    }
   },
 
   blocks(t, o) {
@@ -163,10 +158,28 @@ export const PIXEL_PATTERNS: Record<PixelScene, Pattern> = {
       o[i] = v;
     }
   },
+
+  lines(t, o) {
+    o.fill(0);
+    const u = mod(t, LINE_CYCLE);
+    const line = Math.floor(u / LINE_READ);
+    LINE_WIDTHS.forEach((w, k) => {
+      const y = k * 2;
+      const cursor = k === line ? Math.floor(((u - line * LINE_READ) / LINE_READ) * (w + 1)) : -1;
+      for (let x = 0; x < w; x++) {
+        o[at(x, y)] = k < line ? 0.6 : k > line ? 0.22 : x < cursor ? 0.9 : x === cursor ? 1.5 : 0.22;
+      }
+    });
+  },
 };
 
 export const PIXEL_COLORS: Record<PixelScene, RGB> = {
   bug: [72, 164, 255],
   blocks: [255, 150, 40],
   scan: [255, 82, 72],
+  lines: [64, 112, 255],
+};
+
+export const PIXEL_DRIFT: Partial<Record<PixelScene, RGB>> = {
+  bug: [70, 220, 130],
 };

@@ -1,14 +1,17 @@
-import { GRID, PATTERNS, SCENE_COLORS } from "./patterns.ts";
+import { GRID, PATTERNS, SCENE_COLORS, SCENE_DRIFT, sceneColor } from "./patterns.ts";
 import type { PatternContext, RGB, SceneName } from "./types.ts";
 
 const CELLS = GRID * GRID;
 const BLEND_SECONDS = 0.35;
+
+const driftFor = (scene: SceneName, color: RGB) => (color === SCENE_COLORS[scene] ? SCENE_DRIFT[scene] : undefined);
 
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 
 interface Layer {
   scene: SceneName;
   color: RGB;
+  drift: RGB | undefined;
   t: number;
   origin: number;
 }
@@ -28,9 +31,11 @@ export class DotRenderer {
   private synthetic = 0;
   private clock = 0;
   private hasProgress = false;
+  private readonly from: [number, number, number] = [0, 0, 0];
+  private readonly to: [number, number, number] = [0, 0, 0];
 
   constructor(scene: SceneName = "breathe", color: RGB = SCENE_COLORS[scene]) {
-    this.current = { scene, color, t: 0, origin: 0 };
+    this.current = { scene, color, drift: driftFor(scene, color), t: 0, origin: 0 };
   }
 
   get scene(): SceneName {
@@ -44,10 +49,11 @@ export class DotRenderer {
   show(scene: SceneName, color: RGB = SCENE_COLORS[scene], instant = false): void {
     if (scene === this.current.scene) {
       this.current.color = color;
+      this.current.drift = driftFor(scene, color);
       return;
     }
     this.previous = instant ? null : this.current;
-    this.current = { scene, color, t: 0, origin: this.progressNow() };
+    this.current = { scene, color, drift: driftFor(scene, color), t: 0, origin: this.progressNow() };
     this.blend = instant ? 1 : 0;
   }
 
@@ -105,8 +111,8 @@ export class DotRenderer {
   }
 
   color(out: [number, number, number] = [0, 0, 0]): [number, number, number] {
-    const from = this.previous?.color ?? this.current.color;
-    const to = this.current.color;
+    const to = sceneColor(this.current.color, this.current.drift, this.current.t, this.to);
+    const from = this.previous ? sceneColor(this.previous.color, this.previous.drift, this.previous.t, this.from) : to;
     const k = this.previous ? this.easedBlend() : 1;
     out[0] = from[0] + (to[0] - from[0]) * k;
     out[1] = from[1] + (to[1] - from[1]) * k;

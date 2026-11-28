@@ -19,6 +19,18 @@ void main() {
     expect(t.activity.progress, 200);
   });
 
+  test('reasoning moves to its phase, adds to progress and thinking stays thinking', () {
+    final t = ActivityTracker();
+    t.pushAll(const [AgentEvent.start(), AgentEvent.reasoning(chars: 30)]);
+    expect(t.activity.phase, Phase.reasoning);
+    expect(t.activity.progress, 30);
+    t.push(const AgentEvent.reasoning());
+    expect(t.activity.progress, 30);
+    t.push(const AgentEvent.thinking(chars: 5));
+    expect(t.activity.phase, Phase.thinking);
+    expect(t.activity.progress, 35);
+  });
+
   test('a turn that stops to run a client tool stays on that tool', () {
     final t = ActivityTracker();
     t.pushAll(const [AgentEvent.start(), AgentEvent.tool('run_sql', id: 'x'), AgentEvent.finish(pendingTools: true)]);

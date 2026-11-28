@@ -20,6 +20,10 @@ class ClassificationTest {
             "read_file" to ToolKind.FILE,
             "calculate_margin" to ToolKind.COMPUTE,
             "get_weather" to ToolKind.GENERIC,
+            "memory_search" to ToolKind.MEMORY,
+            "save_memory" to ToolKind.MEMORY,
+            "recall" to ToolKind.MEMORY,
+            "mem0_add" to ToolKind.MEMORY,
         )
         for ((name, kind) in cases) assertEquals(kind, classifyTool(name), name)
         assertEquals(ToolKind.BROWSE, classifyTool("get_weather", mapOf("get_weather" to ToolKind.BROWSE)))
@@ -36,6 +40,8 @@ class ClassificationTest {
     @Test
     fun labelsFollowTheActivity() {
         assertEquals("Thinking", labelFor(Activity(Phase.THINKING)))
+        assertEquals("Reasoning", labelFor(Activity(Phase.REASONING)))
+        assertEquals("Remembering", labelFor(Activity(Phase.TOOL, kind = ToolKind.MEMORY)))
         assertEquals("Searching", labelFor(Activity(Phase.TOOL, kind = ToolKind.SEARCH)))
         assertEquals("Using get weather", labelFor(Activity(Phase.TOOL, tool = "get_weather", kind = ToolKind.GENERIC)))
         assertEquals(

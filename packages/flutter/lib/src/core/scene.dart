@@ -16,6 +16,8 @@ enum Scene {
   orbit,
   serpent,
   pulse,
+  fork,
+  spiral,
   neural,
   magnifier,
   glyph,
@@ -25,4 +27,5 @@ enum Scene {
   bug,
   blocks,
   scan,
+  lines,
 }

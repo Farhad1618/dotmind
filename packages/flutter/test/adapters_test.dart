@@ -10,7 +10,19 @@ void main() {
     final tracker = ActivityTracker();
     final seen = record(tracker);
     await followAnthropicStream(streamOf(anthropicTurn), tracker);
-    expect(seen, ['idle', 'thinking', 'tool:web_search', 'thinking', 'tool:run_sql', 'thinking', 'writing', 'done']);
+    expect(seen, [
+      'idle',
+      'thinking',
+      'reasoning',
+      'tool:web_search',
+      'thinking',
+      'reasoning',
+      'tool:run_sql',
+      'thinking',
+      'reasoning',
+      'writing',
+      'done',
+    ]);
   });
 
   test('anthropic: a client tool call leaves the tool showing', () async {
@@ -113,7 +125,7 @@ void main() {
       ]),
       tracker,
     );
-    expect(seen, ['idle', 'thinking', 'tool:web_search', 'thinking', 'writing', 'tool:read_file']);
+    expect(seen, ['idle', 'thinking', 'reasoning', 'tool:web_search', 'thinking', 'writing', 'tool:read_file']);
     expect(tracker.activity.kind, ToolKind.file);
   });
 
@@ -200,7 +212,7 @@ void main() {
       ]),
       tracker,
     );
-    expect(seen, ['idle', 'thinking', 'writing', 'tool:search_docs']);
+    expect(seen, ['idle', 'thinking', 'reasoning', 'writing', 'tool:search_docs']);
   });
 
   test('openai chat completions: a stream error marks the tracker', () async {

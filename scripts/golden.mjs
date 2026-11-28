@@ -1,7 +1,7 @@
 import { writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { PATTERNS, SCENE_NAMES, LOOK_NAMES, classifyTool, sceneFor, labelFor, DotRenderer } from "../packages/dotmind/dist/index.js";
+import { PATTERNS, SCENE_NAMES, SCENE_COLORS, SCENE_DRIFT, sceneColor, LOOK_NAMES, classifyTool, sceneFor, labelFor, DotRenderer } from "../packages/dotmind/dist/index.js";
 
 const target = process.argv[2] ? resolve(process.argv[2]) : fileURLToPath(new URL("../spec/golden.json", import.meta.url));
 
@@ -24,24 +24,29 @@ const toolNames = [
   "calculate_margin", "plot_chart", "get_weather", "lookupCustomer", "",
   "translate_text", "localizeStrings", "i18n_sync", "deploy_service", "kubectl_apply", "helm_upgrade", "publish_release",
   "shipIt", "debugger_step", "set_breakpoint", "parse_traceback", "inspect_element", "inspect_page", "i18n_lookup",
+  "memory", "save_memory", "memory_search", "recallFacts", "remember_user", "memorize_fact", "mem0_add", "memo_pad",
 ];
 const tools = toolNames.map((name) => ({ name, kind: classifyTool(name) }));
 
 const activities = [
-  { phase: "idle" }, { phase: "thinking" }, { phase: "writing" }, { phase: "waiting", tool: "deploy_config", kind: "generic" },
+  { phase: "idle" }, { phase: "thinking" }, { phase: "reasoning" }, { phase: "writing" }, { phase: "waiting", tool: "deploy_config", kind: "generic" },
   { phase: "error" }, { phase: "done" },
   ...["search", "browse", "code", "file", "database", "compute", "generic"].map((kind) => ({ phase: "tool", kind })),
   { phase: "tool", tool: "get_weather", kind: "generic" },
-  ...["translate", "deploy", "debug"].map((kind) => ({ phase: "tool", kind })),
+  ...["translate", "deploy", "debug", "memory"].map((kind) => ({ phase: "tool", kind })),
 ];
 const scenes = activities.map((activity) => ({ activity, scene: sceneFor(activity), label: labelFor(activity) }));
 
 const lookActivities = [
-  { phase: "idle" }, { phase: "thinking" }, { phase: "writing" }, { phase: "waiting" }, { phase: "error" }, { phase: "done" },
-  ...["search", "browse", "code", "file", "database", "compute", "translate", "deploy", "debug", "generic"].map((kind) => ({ phase: "tool", kind })),
+  { phase: "idle" }, { phase: "thinking" }, { phase: "reasoning" }, { phase: "writing" }, { phase: "waiting" }, { phase: "error" }, { phase: "done" },
+  ...["search", "browse", "code", "file", "database", "compute", "translate", "deploy", "debug", "memory", "generic"].map((kind) => ({ phase: "tool", kind })),
 ];
 const looks = LOOK_NAMES.flatMap((look) =>
   lookActivities.map((activity) => ({ activity, look, scene: sceneFor(activity, look), label: labelFor(activity) })),
+);
+
+const colors = Object.keys(SCENE_DRIFT).flatMap((scene) =>
+  [0, 0.6, 1.25, 2.5, 4.1, 12.5].map((t) => ({ scene, t, rgb: sceneColor(SCENE_COLORS[scene], SCENE_DRIFT[scene], t).map(round) })),
 );
 
 const r = new DotRenderer("type");
@@ -54,5 +59,5 @@ for (let i = 0; i < 240; i++) {
   if (i % 20 === 19) energy.push({ frame: i + 1, energy: round(r.level), values: [...r.sample()].map(round) });
 }
 
-await writeFile(target, JSON.stringify({ tolerance: 0.002, frames, tools, scenes, looks, energy }, null, 0) + "\n");
-console.log(`${target}: frames=${frames.length} tools=${tools.length} scenes=${scenes.length} looks=${looks.length} energy=${energy.length}`);
+await writeFile(target, JSON.stringify({ tolerance: 0.002, frames, tools, scenes, looks, colors, energy }, null, 0) + "\n");
+console.log(`${target}: frames=${frames.length} tools=${tools.length} scenes=${scenes.length} looks=${looks.length} colors=${colors.length} energy=${energy.length}`);

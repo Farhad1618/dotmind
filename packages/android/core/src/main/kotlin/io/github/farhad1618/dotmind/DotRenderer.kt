@@ -31,6 +31,7 @@ public class DotRenderer(scene: Scene = Scene.BREATHE, color: Rgb = SceneColors[
     public fun show(scene: Scene, color: Rgb = SceneColors[scene], instant: Boolean = false) {
         if (scene == current.scene) {
             current.color = color
+            current.drift = driftFor(scene, color)
             return
         }
         val origin = progressNow()
@@ -101,21 +102,23 @@ public class DotRenderer(scene: Scene = Scene.BREATHE, color: Rgb = SceneColors[
         return out
     }
 
-    public fun color(): Rgb = if (blending) previous.color.mix(current.color, easedBlend()) else current.color
+    public fun color(): Rgb {
+        val to = SceneDrift.color(current.color, current.drift, current.time)
+        if (!blending) return to
+        return SceneDrift.color(previous.color, previous.drift, previous.time).mix(to, easedBlend())
+    }
 
     public fun colorInto(out: DoubleArray): DoubleArray {
-        val target = current.color
-        if (!blending) {
-            out[0] = target.red
-            out[1] = target.green
-            out[2] = target.blue
-            return out
-        }
-        val from = previous.color
+        SceneDrift.colorInto(current.color, current.drift, current.time, out)
+        if (!blending) return out
+        val tx = out[0]
+        val ty = out[1]
+        val tz = out[2]
+        SceneDrift.colorInto(previous.color, previous.drift, previous.time, out)
         val k = easedBlend()
-        out[0] = from.red + (target.red - from.red) * k
-        out[1] = from.green + (target.green - from.green) * k
-        out[2] = from.blue + (target.blue - from.blue) * k
+        out[0] += (tx - out[0]) * k
+        out[1] += (ty - out[1]) * k
+        out[2] += (tz - out[2]) * k
         return out
     }
 

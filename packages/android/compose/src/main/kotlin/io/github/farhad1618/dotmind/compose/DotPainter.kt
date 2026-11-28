@@ -4,6 +4,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import io.github.farhad1618.dotmind.DotGeometry
 import io.github.farhad1618.dotmind.DotRenderer
@@ -47,6 +48,22 @@ internal fun DrawScope.drawDots(renderer: DotRenderer, values: FloatArray, color
     }
 }
 
+private const val SQUIRCLE_HANDLE = 0.988f
+
+private fun squircle(center: Offset, half: Float): Path {
+    val k = half * SQUIRCLE_HANDLE
+    val x = center.x
+    val y = center.y
+    return Path().apply {
+        moveTo(x + half, y)
+        cubicTo(x + half, y + k, x + k, y + half, x, y + half)
+        cubicTo(x - k, y + half, x - half, y + k, x - half, y)
+        cubicTo(x - half, y - k, x - k, y - half, x, y - half)
+        cubicTo(x + k, y - half, x + half, y - k, x + half, y)
+        close()
+    }
+}
+
 private fun DrawScope.drawCell(color: Color, center: Offset, half: Double, shape: DotShape) {
     val h = half.toFloat()
     when (shape) {
@@ -60,6 +77,7 @@ private fun DrawScope.drawCell(color: Color, center: Offset, half: Double, shape
                 cornerRadius = CornerRadius(corner, corner),
             )
         }
+        DotShape.SQUIRCLE -> drawPath(squircle(center, h), color)
     }
 }
 

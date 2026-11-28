@@ -63,6 +63,8 @@ struct DotPainter {
             return Path(ellipseIn: rect)
         case .square:
             return Path(roundedRect: rect, cornerRadius: half * 2 * CGFloat(geometry.corner), style: .circular)
+        case .squircle:
+            return Path(roundedRect: rect, cornerRadius: half * 2 * CGFloat(geometry.corner), style: .continuous)
         }
     }
 

@@ -1,6 +1,7 @@
 import 'tool_kind.dart';
 
 const List<(ToolKind, List<String>)> _rules = [
+  (ToolKind.memory, ['memory', 'memories', 'remember', 'recall', 'memorize', 'memorise', 'mem0']),
   (ToolKind.search, ['search', 'find', 'lookup', 'grep', 'retriev', 'rag', 'google', 'bing', 'glob']),
   (
     ToolKind.database,

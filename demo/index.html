@@ -23,7 +23,7 @@ p{margin:0;color:var(--ink-dim);max-width:62ch}
 .eyebrow{font:11px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint)}
 header{display:flex;flex-direction:column;gap:14px}
 .stage{display:grid;gap:20px;padding:28px;border-radius:20px;background:#0d0d0e;box-shadow:inset 0 0 0 1px var(--rule)}
-.hero-pill{--dm-font-size:24px}
+.hero-mind{--dm-font-size:24px}
 .controls{display:flex;flex-wrap:wrap;gap:10px}
 button{font:500 13px/1 var(--display);color:var(--ink);background:#1d1d21;border:1px solid #2d2d33;border-radius:999px;padding:10px 16px;cursor:pointer}
 button:hover{background:#25252a}
@@ -56,7 +56,7 @@ footer{display:flex;justify-content:space-between;gap:12px;font:11px/1 var(--mon
 <body>
 <main>
   <header>
-    <span class="eyebrow">dotmind · 0.1.0</span>
+    <span class="eyebrow">dotmind · 0.3.0</span>
     <h1>The dots know what the model is doing</h1>
     <p>Plug in the model's stream and an 8 × 8 dot matrix follows along: a slow drift while it reasons, a radar sweep while it searches, a filling page while it writes. When text arrives faster, the dots move faster.</p>
   </header>
@@ -66,7 +66,7 @@ footer{display:flex;justify-content:space-between;gap:12px;font:11px/1 var(--mon
       <button id="play-anthropic" aria-pressed="true">Replay a Claude turn</button>
       <button id="play-openai" aria-pressed="false">Replay an OpenAI turn</button>
     </div>
-    <dot-mind id="live" class="hero-pill" size="56" phase="idle"></dot-mind>
+    <dot-mind id="live" class="hero-mind" size="56" phase="idle"></dot-mind>
     <div class="wire">
       <div class="panel">
         <span class="eyebrow" id="live-h">Stream events in</span>
@@ -82,12 +82,18 @@ footer{display:flex;justify-content:space-between;gap:12px;font:11px/1 var(--mon
   <section aria-labelledby="looks-h" id="looks">
     <div>
       <h2 id="looks-h">Looks</h2>
-      <p>Pick a look and the same states draw different pictures. <code>icons</code> gives each job its own little icon and a soft glow; <code>pixel</code> draws square cells like an old LCD. The switch re-skins the replay above and every state below.</p>
+      <p>Pick a look and the same states draw different pictures. <code>icons</code> gives each job its own little icon and a soft glow; <code>pixel</code> draws squircle cells, the continuous corner Apple uses on app icons. The second switch sets <code>shape</code> on its own. The switch re-skins the replay above and every state below.</p>
     </div>
     <div class="switch" role="group" aria-label="Look">
       <button data-look="classic" aria-pressed="true">Classic</button>
       <button data-look="icons" aria-pressed="false">Icons</button>
       <button data-look="pixel" aria-pressed="false">Pixel</button>
+    </div>
+    <div class="switch" role="group" aria-label="Cell shape" id="shape-switch">
+      <button data-shape="" aria-pressed="true">Look's own shape</button>
+      <button data-shape="dot" aria-pressed="false">Dot</button>
+      <button data-shape="square" aria-pressed="false">Square</button>
+      <button data-shape="squircle" aria-pressed="false">Squircle</button>
     </div>
     <span class="row-title">look="icons"</span>
     <div class="row" id="icons-row"></div>
@@ -130,7 +136,7 @@ followAnthropicStream(stream, tracker);
 <pre><span class="c">&lt;!-- Any framework, or none --&gt;</span>
 &lt;script type="module"&gt;<span class="k">import</span> <span class="s">"dotmind/element/define"</span>;&lt;/script&gt;
 &lt;dot-mind phase="tool" tool="web_search"&gt;&lt;/dot-mind&gt;</pre>
-    <div class="inline">Inline, without the pill: <dot-mind variant="bare" size="18" phase="thinking" style="--dm-font-size:14px"></dot-mind></div>
+    <div class="inline">Inline: <dot-mind size="18" phase="thinking" style="--dm-font-size:14px"></dot-mind></div>
   </section>
 
   <footer><span>MIT</span><span>zero dependencies</span></footer>
@@ -145,6 +151,7 @@ import { ANTHROPIC_TURN, OPENAI_TURN } from "./fixtures.js";
 
 const STATES = [
   { phase: "thinking" },
+  { phase: "reasoning" },
   { phase: "tool", tool: "web_search" },
   { phase: "tool", tool: "web_fetch" },
   { phase: "tool", tool: "bash" },
@@ -154,6 +161,7 @@ const STATES = [
   { phase: "tool", tool: "translate_text" },
   { phase: "tool", tool: "deploy_service" },
   { phase: "tool", tool: "debugger_step" },
+  { phase: "tool", tool: "memory" },
   { phase: "tool", tool: "get_weather" },
   { phase: "writing" },
   { phase: "waiting", tool: "deploy_config" },
@@ -200,9 +208,20 @@ sceneRow(document.getElementById("icons-row"), "icons", [
   ["neural", "Thinking"], ["magnifier", "Searching"], ["glyph", "Translating"],
   ["sort", "Sorting"], ["rocket", "Deploying"], ["verified", "Done"],
 ]);
-sceneRow(document.getElementById("pixel-row"), "pixel", [["bug", "Debugging"], ["blocks", "Running code"], ["scan", "Searching"]]);
+sceneRow(document.getElementById("pixel-row"), "pixel", [["bug", "Debugging"], ["blocks", "Running code"], ["scan", "Searching"], ["lines", "Reading files"]]);
 
-const lookButtons = [...document.querySelectorAll(".switch button")];
+const shapeButtons = [...document.querySelectorAll("#shape-switch button")];
+for (const b of shapeButtons) {
+  b.addEventListener("click", () => {
+    for (const o of shapeButtons) o.setAttribute("aria-pressed", String(o === b));
+    for (const el of document.querySelectorAll("dot-mind")) {
+      if (b.dataset.shape) el.setAttribute("shape", b.dataset.shape);
+      else el.removeAttribute("shape");
+    }
+  });
+}
+
+const lookButtons = [...document.querySelectorAll(".switch button[data-look]")];
 function setLook(look) {
   for (const b of lookButtons) b.setAttribute("aria-pressed", String(b.dataset.look === look));
   for (const el of [document.getElementById("live"), ...states.querySelectorAll("dot-mind")]) {

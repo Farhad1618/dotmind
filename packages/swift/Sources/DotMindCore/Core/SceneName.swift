@@ -16,6 +16,8 @@ public enum SceneName: String, CaseIterable, Codable, Hashable, Sendable {
     case orbit
     case serpent
     case pulse
+    case fork
+    case spiral
     case neural
     case magnifier
     case glyph
@@ -25,4 +27,5 @@ public enum SceneName: String, CaseIterable, Codable, Hashable, Sendable {
     case bug
     case blocks
     case scan
+    case lines
 }

@@ -4,7 +4,7 @@ final class DotEngine: ObservableObject {
     private struct Applied: Equatable {
         var activity: Activity
         var scene: SceneName
-        var color: RGB
+        var palette: RGB?
     }
 
     private var renderer = DotRenderer()
@@ -23,10 +23,10 @@ final class DotEngine: ObservableObject {
     }
 
     private func apply(_ frame: DotFrame) {
-        let next = Applied(activity: frame.activity, scene: frame.scene, color: frame.color)
+        let next = Applied(activity: frame.activity, scene: frame.scene, palette: frame.palette)
         guard next != applied else { return }
         renderer.feed(frame.activity.progress.map(Double.init))
-        renderer.show(frame.scene, color: frame.color, instant: !frame.visible || !drawn)
+        renderer.show(frame.scene, color: frame.palette, instant: !frame.visible || !drawn)
         if frame.still {
             renderer.step(1.2)
             renderer.step(0.5)

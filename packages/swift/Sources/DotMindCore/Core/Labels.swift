@@ -1,6 +1,7 @@
 public enum LabelKey: Hashable, Sendable {
     case idle
     case thinking
+    case reasoning
     case writing
     case waiting
     case error
@@ -11,6 +12,7 @@ public enum LabelKey: Hashable, Sendable {
         switch activity.phase {
         case .idle: self = .idle
         case .thinking: self = .thinking
+        case .reasoning: self = .reasoning
         case .tool: self = .tool(activity.kind ?? .generic)
         case .writing: self = .writing
         case .waiting: self = .waiting
@@ -23,6 +25,7 @@ public enum LabelKey: Hashable, Sendable {
 public let defaultLabels: [LabelKey: String] = [
     .idle: "Ready",
     .thinking: "Thinking",
+    .reasoning: "Reasoning",
     .writing: "Writing",
     .waiting: "Waiting for you",
     .error: "Something went wrong",
@@ -36,6 +39,7 @@ public let defaultLabels: [LabelKey: String] = [
     .tool(.translate): "Translating",
     .tool(.deploy): "Deploying",
     .tool(.debug): "Debugging",
+    .tool(.memory): "Remembering",
     .tool(.generic): "Using a tool",
 ]
 

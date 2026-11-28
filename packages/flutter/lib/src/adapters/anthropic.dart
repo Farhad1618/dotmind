@@ -33,7 +33,7 @@ final class AnthropicTranslator {
   List<AgentEvent> _blockStart(Map<Object?, Object?>? block) {
     final type = jsonString(block, 'type');
     if (block == null || type == null) return const [];
-    if (type == 'thinking' || type == 'redacted_thinking') return const [ThinkingEvent()];
+    if (type == 'thinking' || type == 'redacted_thinking') return const [ReasoningEvent()];
     if (type == 'text') return const [TextEvent(chars: 0)];
     final name = jsonString(block, 'name');
     if (_toolCallBlocks.contains(type) && isFilled(name)) {
@@ -46,7 +46,7 @@ final class AnthropicTranslator {
   }
 
   List<AgentEvent> _blockDelta(Map<Object?, Object?>? delta) => switch (jsonString(delta, 'type')) {
-    'thinking_delta' => [ThinkingEvent(chars: jsonLength(delta, 'thinking'))],
+    'thinking_delta' => [ReasoningEvent(chars: jsonLength(delta, 'thinking'))],
     'text_delta' => [TextEvent(chars: jsonLength(delta, 'text'))],
     'input_json_delta' => [ToolInputEvent(chars: jsonLength(delta, 'partial_json'))],
     _ => const [],

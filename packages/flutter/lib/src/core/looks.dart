@@ -14,6 +14,7 @@ final class LookDefinition {
 const Map<SceneKey, Scene> classicScenes = {
   SceneKey.idle: Scene.breathe,
   SceneKey.thinking: Scene.comet,
+  SceneKey.reasoning: Scene.fork,
   SceneKey.writing: Scene.type,
   SceneKey.waiting: Scene.halo,
   SceneKey.error: Scene.cross,
@@ -27,6 +28,7 @@ const Map<SceneKey, Scene> classicScenes = {
   SceneKey.toolTranslate: Scene.glyph,
   SceneKey.toolDeploy: Scene.rocket,
   SceneKey.toolDebug: Scene.bug,
+  SceneKey.toolMemory: Scene.spiral,
   SceneKey.toolGeneric: Scene.circuit,
 };
 
@@ -45,8 +47,13 @@ const Map<Look, LookDefinition> looks = {
     aura: true,
   ),
   Look.pixel: LookDefinition(
-    scenes: {SceneKey.toolDebug: Scene.bug, SceneKey.toolCode: Scene.blocks, SceneKey.toolSearch: Scene.scan},
-    shape: CellShape.square,
+    scenes: {
+      SceneKey.toolDebug: Scene.bug,
+      SceneKey.toolCode: Scene.blocks,
+      SceneKey.toolSearch: Scene.scan,
+      SceneKey.toolFile: Scene.lines,
+    },
+    shape: CellShape.squircle,
     aura: false,
   ),
 };

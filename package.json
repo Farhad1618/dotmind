@@ -7,6 +7,8 @@
     "test": "npm --prefix packages/dotmind test",
     "typecheck": "npm --prefix packages/dotmind run typecheck",
     "demo": "npm run build && node scripts/serve.mjs",
-    "media": "npm run build && node scripts/media.mjs"
+    "media": "npm run build && node scripts/media.mjs",
+    "film:export": "npm run build && node scripts/film/export.mjs",
+    "film": "npm run film:export && blender -b -P scripts/film/film.py -- scripts/film/out/frames.json scripts/film/out/png && node scripts/film/encode.mjs scripts/film/out/png hero"
   }
 }

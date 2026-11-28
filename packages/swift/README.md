@@ -1,6 +1,6 @@
 # dotmind for SwiftUI
 
-Dot-matrix status indicators for AI interfaces, ported from the TypeScript reference in `packages/dotmind`. The indicator reads the model's stream and shows what the model is doing right now: thinking, searching, running code, writing, waiting, failed or done.
+Dot-matrix status indicators for AI interfaces, ported from the TypeScript reference in `packages/dotmind`. The indicator reads the model's stream and shows what the model is doing right now: thinking, reasoning, searching, running code, remembering, writing, waiting, failed or done.
 
 Every scene produces the same 64 values as the web package for the same inputs. The tests check this against `spec/golden.json`.
 
@@ -42,7 +42,7 @@ Or drive it yourself:
 ```swift
 DotMindView(activity: .thinking)
 DotMindView(activity: .using("web_search"))
-DotMindView(activity: .writing, variant: .bare, size: 18)
+DotMindView(activity: .writing, variant: .pill, size: 18)
 DotMindView(activity: .thinking, label: .text("Thinking"), scene: .ember)
 DotMindView(tracker: tracker, look: .icons)
 DotMindView(tracker: tracker, look: .pixel, scenes: [.thinking: .scan])
@@ -54,9 +54,9 @@ Scene order: `scene` first, then `scenes`, then the look's table, then the class
 |---|---|---|---|
 | `.classic` | | dot | off |
 | `.icons` | thinking → `neural`, done → `verified`, search → `magnifier`, translate → `glyph`, compute → `sort`, deploy → `rocket` | dot | on |
-| `.pixel` | debug → `bug`, code → `blocks`, search → `scan` | square | off |
+| `.pixel` | debug → `bug`, code → `blocks`, search → `scan`, file → `lines` | squircle | off |
 
-Tool kinds: `search`, `browse`, `code`, `file`, `database`, `compute`, `translate`, `deploy`, `debug`, `generic`.
+Tool kinds: `search`, `browse`, `code`, `file`, `database`, `compute`, `translate`, `deploy`, `debug`, `memory`, `generic`.
 
 ## Following an Anthropic stream
 
@@ -110,14 +110,14 @@ tracker.push(.finish())
 | Parameter | Default | |
 |---|---|---|
 | `activity` / `tracker` | `.idle` | What to show, or a tracker to follow. |
-| `variant` | `.pill` | `.pill` or `.bare` (no background, for inline use). |
+| `variant` | `.bare` | `.bare` (dots and label on your own background) or `.pill` (dark capsule). |
 | `size` | `28` | Matrix size in points. |
 | `label` | `.automatic` | `.text("…")` for fixed text, `.hidden` to hide it. |
 | `labels` | English | Override any label, e.g. `[.tool(.search): "Buscando"]`. |
 | `palette` | | Recolour any scene: `[.radar: RGB(0, 200, 120)]`. |
 | `scene` | from state | Force one scene, ignoring the state. |
-| `look` | `.classic` | `.classic`, `.icons` (small pictures with an aura) or `.pixel` (square pixels, 8-bit scenes). |
-| `shape` | from look | `.dot` or `.square`. Overrides the look's shape. |
+| `look` | `.classic` | `.classic`, `.icons` (small pictures with an aura) or `.pixel` (squircle pixels, 8-bit scenes). |
+| `shape` | from look | `.dot`, `.square` or `.squircle` (the continuous corner Apple uses on app icons). Overrides the look's shape. |
 | `scenes` | | Pick the scene per state, e.g. `[.thinking: .orbit, .tool(.deploy): .rocket]`. |
 | `aura` | from look | Soft glow in the scene colour around the pill, or the matrix when bare. On for `.icons`. |
 | `reducedMotion` | system setting | Show a still frame per state. |

@@ -1,5 +1,5 @@
 import { BlurStyle, Skia, type SkCanvas, type SkMaskFilter, type SkPaint, type SkPicture, type SkRect } from "@shopify/react-native-skia";
-import type { RGB } from "dotmind";
+import { SQUIRCLE_HANDLE, type RGB } from "dotmind";
 import { createDotLook, GLOW_LEVELS, glowLevel, glowRadius, lookAt } from "./dotLook.ts";
 import { cellBox, CELLS, createCellBox, type MatrixGeometry } from "./geometry.ts";
 import type { MatrixPainter } from "./painter.ts";
@@ -29,6 +29,7 @@ export class SkiaPainter implements MatrixPainter {
   private readonly ink = new Float32Array(4);
   private readonly look = createDotLook();
   private readonly box = createCellBox();
+  private readonly outline = Skia.PathBuilder.Make();
   private readonly glows: SkMaskFilter[];
 
   constructor(geometry: MatrixGeometry, publish: (picture: SkPicture) => void) {
@@ -65,8 +66,25 @@ export class SkiaPainter implements MatrixPainter {
   }
 
   private cell(canvas: SkCanvas, x: number, y: number, half: number, paint: SkPaint): void {
-    if (this.geometry.shape === "square") canvas.drawRRect(cellBox(x, y, half, this.geometry.corner, this.box), paint);
-    else canvas.drawCircle(x, y, half, paint);
+    const shape = this.geometry.shape;
+    if (shape === "square") canvas.drawRRect(cellBox(x, y, half, this.geometry.corner, this.box), paint);
+    else if (shape === "squircle") {
+      const path = this.squircle(x, y, half);
+      canvas.drawPath(path, paint);
+      path.dispose();
+    } else canvas.drawCircle(x, y, half, paint);
+  }
+
+  private squircle(x: number, y: number, half: number) {
+    const k = half * SQUIRCLE_HANDLE;
+    return this.outline
+      .moveTo(x + half, y)
+      .cubicTo(x + half, y + k, x + k, y + half, x, y + half)
+      .cubicTo(x - k, y + half, x - half, y + k, x - half, y)
+      .cubicTo(x - half, y - k, x - k, y - half, x, y - half)
+      .cubicTo(x + k, y - half, x + half, y - k, x + half, y)
+      .close()
+      .detach();
   }
 
   private tint(paint: SkPaint, red: number, green: number, blue: number, alpha: number): void {

@@ -4,6 +4,7 @@ public struct DotRenderer: Sendable {
     private struct Layer: Sendable {
         var scene: SceneName
         var color: RGB
+        var drift: RGB?
         var time: Double
         var origin: Double
     }
@@ -24,7 +25,7 @@ public struct DotRenderer: Sendable {
     private var hasProgress = false
 
     public init(scene: SceneName = .breathe, color: RGB? = nil) {
-        current = Layer(scene: scene, color: color ?? scene.defaultColor, time: 0, origin: 0)
+        current = Self.layer(scene, color, time: 0, origin: 0)
     }
 
     public var scene: SceneName { current.scene }
@@ -32,18 +33,21 @@ public struct DotRenderer: Sendable {
     public var level: Double { energy }
 
     public var color: RGB {
-        guard let previous else { return current.color }
-        return previous.color.mixed(with: current.color, by: easedBlend)
+        let to = sceneColor(current.color, drift: current.drift, at: current.time)
+        guard let previous else { return to }
+        let from = sceneColor(previous.color, drift: previous.drift, at: previous.time)
+        return from.mixed(with: to, by: easedBlend)
     }
 
     public mutating func show(_ scene: SceneName, color: RGB? = nil, instant: Bool = false) {
-        let color = color ?? scene.defaultColor
         if scene == current.scene {
-            current.color = color
+            let layer = Self.layer(scene, color, time: current.time, origin: current.origin)
+            current.color = layer.color
+            current.drift = layer.drift
             return
         }
         previous = instant ? nil : current
-        current = Layer(scene: scene, color: color, time: 0, origin: progressNow)
+        current = Self.layer(scene, color, time: 0, origin: progressNow)
         blend = instant ? 1 : 0
     }
 
@@ -100,6 +104,10 @@ public struct DotRenderer: Sendable {
         var out = [Double](repeating: 0, count: Grid.cells)
         sample(into: &out)
         return out
+    }
+
+    private static func layer(_ scene: SceneName, _ color: RGB?, time: Double, origin: Double) -> Layer {
+        Layer(scene: scene, color: color ?? scene.defaultColor, drift: color == nil ? scene.drift : nil, time: time, origin: origin)
     }
 
     private var progressNow: Double {

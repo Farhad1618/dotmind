@@ -42,6 +42,8 @@ export class ActivityTracker {
         return this.set({ phase: "thinking", progress });
       case "thinking":
         return this.set({ phase: "thinking", progress: progress + (event.chars ?? 0) });
+      case "reasoning":
+        return this.set({ phase: "reasoning", progress: progress + (event.chars ?? 0) });
       case "tool":
         if (event.id) this.openTools.set(event.id, event.name);
         return this.set({ phase: "tool", tool: event.name, kind: classifyTool(event.name, this.tools), progress });

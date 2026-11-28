@@ -11,7 +11,7 @@ import 'viewport_visibility.dart';
 const double _maxFrameSeconds = 0.05;
 
 BorderRadius wellRadius(CellShape shape, double side) =>
-    BorderRadius.circular(side * (shape == CellShape.square ? 0.14 : 0.24));
+    BorderRadius.circular(side * (shape == CellShape.dot ? 0.24 : 0.14));
 
 bool _isForeground(AppLifecycleState? state) => switch (state) {
   null || AppLifecycleState.resumed || AppLifecycleState.inactive => true,

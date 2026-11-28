@@ -49,6 +49,7 @@ export interface Golden {
   tools: { name: string; kind: ToolKind }[];
   scenes: { activity: Activity; scene: string; label: string }[];
   looks: { activity: Activity; look: Look; scene: SceneName; label: string }[];
+  colors: { scene: SceneName; t: number; rgb: [number, number, number] }[];
   energy: { frame: number; energy: number; values: number[] }[];
 }
 

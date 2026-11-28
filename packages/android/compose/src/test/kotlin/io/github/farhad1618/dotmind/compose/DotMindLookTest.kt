@@ -51,7 +51,7 @@ class DotMindLookTest {
         val host = IndicatorHost()
         host.present(Activity(Phase.TOOL, tool = "web_search", kind = ToolKind.SEARCH), options(Look.PIXEL), still = false)
         assertEquals(Scene.SCAN, host.renderer.scene)
-        assertEquals(DotShape.SQUARE, host.shape)
+        assertEquals(DotShape.SQUIRCLE, host.shape)
         assertFalse(host.aura)
         host.present(Activity(Phase.THINKING), options(Look.ICONS), still = false)
         assertEquals(Scene.NEURAL, host.renderer.scene)

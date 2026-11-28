@@ -9,6 +9,7 @@ public data class LookDefinition(
 public val CLASSIC_SCENES: Map<SceneKey, Scene> = mapOf(
     SceneKey.IDLE to Scene.BREATHE,
     SceneKey.THINKING to Scene.COMET,
+    SceneKey.REASONING to Scene.FORK,
     SceneKey.WRITING to Scene.TYPE,
     SceneKey.WAITING to Scene.HALO,
     SceneKey.ERROR to Scene.CROSS,
@@ -22,6 +23,7 @@ public val CLASSIC_SCENES: Map<SceneKey, Scene> = mapOf(
     SceneKey.TOOL_TRANSLATE to Scene.GLYPH,
     SceneKey.TOOL_DEPLOY to Scene.ROCKET,
     SceneKey.TOOL_DEBUG to Scene.BUG,
+    SceneKey.TOOL_MEMORY to Scene.SPIRAL,
     SceneKey.TOOL_GENERIC to Scene.CIRCUIT,
 )
 
@@ -44,8 +46,9 @@ public val LOOKS: Map<Look, LookDefinition> = mapOf(
             SceneKey.TOOL_DEBUG to Scene.BUG,
             SceneKey.TOOL_CODE to Scene.BLOCKS,
             SceneKey.TOOL_SEARCH to Scene.SCAN,
+            SceneKey.TOOL_FILE to Scene.LINES,
         ),
-        shape = DotShape.SQUARE,
+        shape = DotShape.SQUIRCLE,
         aura = false,
     ),
 )

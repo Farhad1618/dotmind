@@ -36,7 +36,7 @@ final class DotMatrixController implements ShimmerDriver {
 
   void detach() => _isLive = _never;
 
-  void present(Scene scene, Rgb color, int? progress) {
+  void present(Scene scene, Rgb? color, int? progress) {
     if (_presented &&
         scene == _lastScene &&
         color == _lastColor &&

@@ -15,7 +15,7 @@ public class ChatCompletionsTranslator : StreamTranslator<ChatCompletionChunk> {
         val choice = event.choices?.firstOrNull()
         val delta = choice?.delta
         val reasoning = delta?.reasoning ?: delta?.reasoningContent
-        if (!reasoning.isNullOrEmpty()) out.add(AgentEvent.Thinking(reasoning.length))
+        if (!reasoning.isNullOrEmpty()) out.add(AgentEvent.Reasoning(reasoning.length))
         for (call in delta?.toolCalls.orEmpty()) {
             val name = call.function?.name
             val arguments = call.function?.arguments

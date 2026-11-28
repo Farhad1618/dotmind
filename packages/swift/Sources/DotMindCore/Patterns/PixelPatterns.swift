@@ -22,12 +22,15 @@ enum PixelPatterns {
         GridPoint.list([(0, 3), (7, 3), (0, 5), (7, 5), (1, 7), (6, 7)]),
         GridPoint.list([(0, 4), (7, 4), (0, 6), (7, 6), (2, 7), (5, 7)]),
     ]
-    private static let bugSprite = bugHead + bugAbdomen + bugAntennae + bugLegs[0]
     private static let bugPeriod = 6.3
-    private static let bugSparkle = 0.9
-    private static let bugScan = 1.6
-    private static let bugForm = 2.5
+    private static let bugForm = 1.4
     private static let bugFade = 5.2
+    private static let bugScanRow = 0.2
+    private static let bugGlitch = 0.35
+
+    private static let lineWidths = [8, 6, 7, 5]
+    private static let lineRead = 0.45
+    private static let lineCycle = lineRead * Double(lineWidths.count) + 0.6
 
     private struct Piece {
         var cells: [GridPoint]
@@ -65,46 +68,40 @@ enum PixelPatterns {
     static func bug(_ t: Double, _ out: inout [Double]) {
         clear(&out)
         let u = positiveModulo(t, bugPeriod)
-        if u < bugSparkle {
-            sparkle(&out, t, 1)
-            return
+        let presence = u < bugForm ? u / bugForm : u < bugFade ? 1 : 1 - (u - bugFade) / (bugPeriod - bugFade)
+        sparkle(&out, t, 1 - 0.7 * presence)
+        let legs = bugLegs[positiveModulo(floorInt(t / 0.3), bugLegs.count)]
+        let solid = presence * 1.15
+        let dim = 0.5 + 0.5 * presence
+        for point in bugHead where dotHash(point.index, 21) < solid {
+            light(&out, point.x, point.y, 0.95 * dim)
         }
-        if u < bugScan {
-            sparkle(&out, t, 0.6)
-            let row = floorInt((u - bugSparkle) / (bugScan - bugSparkle) * 8)
-            for x in 0..<Grid.side {
-                light(&out, x, row, 1)
-                light(&out, x, row - 1, 0.45)
-            }
-            return
+        for point in bugAbdomen where dotHash(point.index, 21) < solid {
+            light(&out, point.x, point.y, (point.x == 3 || point.x == 4 ? 0.6 : 0.85) * dim)
         }
-        if u < bugForm {
-            let s = (u - bugScan) / (bugForm - bugScan)
-            sparkle(&out, t, 1 - s)
-            for point in bugSprite where dotHash(point.index, 21) < s * 1.15 {
-                light(&out, point.x, point.y, 0.85)
-            }
-            return
+        for point in bugAntennae where dotHash(point.index, 21) < solid {
+            light(&out, point.x, point.y, 0.8 * dim)
         }
-        if u >= bugFade {
-            let s = (u - bugFade) / (bugPeriod - bugFade)
-            sparkle(&out, t, s)
-            for point in bugSprite where dotHash(point.index, 21) >= s {
-                light(&out, point.x, point.y, 0.85 * (1 - s * 0.5))
-            }
-            return
+        for point in legs where dotHash(point.index, 21) < solid {
+            light(&out, point.x, point.y, 0.8 * dim)
         }
-        light(&out, bugHead, 0.95)
-        for point in bugAbdomen {
-            light(&out, point.x, point.y, point.x == 3 || point.x == 4 ? 0.6 : 0.85)
+        if presence >= 1 {
+            let blink = u > 3.9 && u < 4.08
+            for point in bugEyes { out[point.index] = blink ? 0.95 : 1.5 }
         }
-        light(&out, bugAntennae, 0.8)
-        light(&out, bugLegs[positiveModulo(floorInt(t / 0.3), bugLegs.count)], 0.8)
-        let blink = u > 3.9 && u < 4.08
-        for point in bugEyes { out[point.index] = blink ? 0.95 : 1.5 }
-        let pick = floorInt(dotHash(floorInt(t / 0.35), 23) * Double(bugAbdomen.count))
-        let pulse = bugAbdomen[pick]
-        light(&out, pulse.x, pulse.y, 1.3)
+        let row = floorInt(positiveModulo(t, bugScanRow * 8) / bugScanRow)
+        for x in 0..<Grid.side {
+            let index = cell(x, row)
+            out[index] = out[index] > 0.3 ? min(1.5, out[index] + 0.45) : 0.5
+            if row > 0 && out[index - Grid.side] < 0.22 { out[index - Grid.side] = 0.22 }
+        }
+        let k = floorInt(t / bugGlitch)
+        if dotHash(k, 29) > 0.55 {
+            let y = floorInt(dotHash(k, 31) * 8)
+            let shift = dotHash(k, 37) > 0.5 ? 1 : -1
+            let source = (0..<Grid.side).map { out[cell(positiveModulo($0 - shift, Grid.side), y)] }
+            for x in 0..<Grid.side { out[cell(x, y)] = source[x] }
+        }
     }
 
     static func blocks(_ t: Double, _ out: inout [Double]) {
@@ -144,8 +141,21 @@ enum PixelPatterns {
         }
     }
 
+    static func lines(_ t: Double, _ out: inout [Double]) {
+        clear(&out)
+        let u = positiveModulo(t, lineCycle)
+        let line = floorInt(u / lineRead)
+        for (k, width) in lineWidths.enumerated() {
+            let y = k * 2
+            let cursor = k == line ? floorInt((u - Double(line) * lineRead) / lineRead * Double(width + 1)) : -1
+            for x in 0..<width {
+                out[cell(x, y)] = k < line ? 0.6 : k > line ? 0.22 : x < cursor ? 0.9 : x == cursor ? 1.5 : 0.22
+            }
+        }
+    }
+
     private static func sparkle(_ out: inout [Double], _ t: Double, _ amount: Double) {
-        let k = floor(t / 0.35)
+        let k = floor(t / bugGlitch)
         for index in 0..<Grid.cells where dotHash(index, k) > 1 - 0.14 * amount {
             out[index] = max(out[index], 0.35 + 0.6 * dotHash(index, k + 0.5))
         }

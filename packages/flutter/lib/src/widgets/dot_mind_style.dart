@@ -24,6 +24,14 @@ class DotMindStyle {
 
   double get fontSize => textStyle.fontSize ?? 15;
 
+  static const DotMindStyle _standard = DotMindStyle();
+
+  DotMindStyle resolveBare(Color host) => copyWith(
+    well: well == _standard.well ? const Color(0x00000000) : null,
+    ink: ink == _standard.ink ? host.withValues(alpha: host.a * 0.6) : null,
+    peak: peak == _standard.peak ? host : null,
+  );
+
   DotMindStyle copyWith({
     Color? background,
     Color? edge,

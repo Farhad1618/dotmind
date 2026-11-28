@@ -28,6 +28,12 @@ struct GoldenFixture: Decodable {
         var label: String
     }
 
+    struct ColorSample: Decodable {
+        var scene: String
+        var t: Double
+        var rgb: [Double]
+    }
+
     struct EnergySample: Decodable {
         var frame: Int
         var energy: Double
@@ -39,6 +45,7 @@ struct GoldenFixture: Decodable {
     var tools: [Tool]
     var scenes: [SceneCase]
     var looks: [LookCase]
+    var colors: [ColorSample]
     var energy: [EnergySample]
 
     static func load(filePath: String = #filePath) throws -> GoldenFixture {

@@ -24,7 +24,7 @@ import kotlin.time.Duration
 public fun DotMind(
     activity: Activity,
     modifier: Modifier = Modifier,
-    variant: DotMindVariant = DotMindVariant.Pill,
+    variant: DotMindVariant = DotMindDefaults.Variant,
     size: Dp = DotMindDefaults.Size,
     label: String? = null,
     showLabel: Boolean = true,
@@ -36,7 +36,7 @@ public fun DotMind(
     scenes: Map<SceneKey, Scene> = emptyMap(),
     aura: Boolean? = null,
     reducedMotion: Boolean? = null,
-    colors: DotMindColors = DotMindDefaults.Colors,
+    colors: DotMindColors = DotMindDefaults.colors(variant),
     textStyle: TextStyle = DotMindDefaults.LabelStyle,
     shimmerDuration: Duration = DotMindDefaults.ShimmerDuration,
 ) {
@@ -52,7 +52,7 @@ public fun DotMind(
 public fun DotMind(
     phase: Phase,
     modifier: Modifier = Modifier,
-    variant: DotMindVariant = DotMindVariant.Pill,
+    variant: DotMindVariant = DotMindDefaults.Variant,
     size: Dp = DotMindDefaults.Size,
     label: String? = null,
     showLabel: Boolean = true,
@@ -64,7 +64,7 @@ public fun DotMind(
     scenes: Map<SceneKey, Scene> = emptyMap(),
     aura: Boolean? = null,
     reducedMotion: Boolean? = null,
-    colors: DotMindColors = DotMindDefaults.Colors,
+    colors: DotMindColors = DotMindDefaults.colors(variant),
     textStyle: TextStyle = DotMindDefaults.LabelStyle,
     shimmerDuration: Duration = DotMindDefaults.ShimmerDuration,
 ) {
@@ -94,7 +94,7 @@ public fun DotMind(
 public fun DotMind(
     tracker: ActivityTracker,
     modifier: Modifier = Modifier,
-    variant: DotMindVariant = DotMindVariant.Pill,
+    variant: DotMindVariant = DotMindDefaults.Variant,
     size: Dp = DotMindDefaults.Size,
     label: String? = null,
     showLabel: Boolean = true,
@@ -106,7 +106,7 @@ public fun DotMind(
     scenes: Map<SceneKey, Scene> = emptyMap(),
     aura: Boolean? = null,
     reducedMotion: Boolean? = null,
-    colors: DotMindColors = DotMindDefaults.Colors,
+    colors: DotMindColors = DotMindDefaults.colors(variant),
     textStyle: TextStyle = DotMindDefaults.LabelStyle,
     shimmerDuration: Duration = DotMindDefaults.ShimmerDuration,
 ) {

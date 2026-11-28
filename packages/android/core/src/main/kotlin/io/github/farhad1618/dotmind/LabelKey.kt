@@ -3,6 +3,7 @@ package io.github.farhad1618.dotmind
 public enum class LabelKey(public val id: String) {
     IDLE("idle"),
     THINKING("thinking"),
+    REASONING("reasoning"),
     WRITING("writing"),
     WAITING("waiting"),
     ERROR("error"),
@@ -16,6 +17,7 @@ public enum class LabelKey(public val id: String) {
     TOOL_TRANSLATE("tool:translate"),
     TOOL_DEPLOY("tool:deploy"),
     TOOL_DEBUG("tool:debug"),
+    TOOL_MEMORY("tool:memory"),
     TOOL_GENERIC("tool:generic");
 
     public companion object {
@@ -31,12 +33,14 @@ public enum class LabelKey(public val id: String) {
             ToolKind.TRANSLATE -> TOOL_TRANSLATE
             ToolKind.DEPLOY -> TOOL_DEPLOY
             ToolKind.DEBUG -> TOOL_DEBUG
+            ToolKind.MEMORY -> TOOL_MEMORY
             ToolKind.GENERIC -> TOOL_GENERIC
         }
 
         public fun forPhase(phase: Phase, kind: ToolKind? = null): LabelKey = when (phase) {
             Phase.IDLE -> IDLE
             Phase.THINKING -> THINKING
+            Phase.REASONING -> REASONING
             Phase.TOOL -> forTool(kind ?: ToolKind.GENERIC)
             Phase.WRITING -> WRITING
             Phase.WAITING -> WAITING

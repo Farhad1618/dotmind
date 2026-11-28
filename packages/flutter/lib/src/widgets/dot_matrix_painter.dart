@@ -9,6 +9,7 @@ import 'dot_paint_table.dart';
 
 const double _padding = 0.12;
 const double _visible = 0.03;
+const double _squircleHandle = 0.988;
 
 class DotMatrixPainter extends CustomPainter {
   DotMatrixPainter(this.controller, {this.shape = CellShape.dot})
@@ -41,8 +42,23 @@ class DotMatrixPainter extends CustomPainter {
       canvas.drawCircle(center, half, paint);
       return;
     }
+    if (shape == CellShape.squircle) {
+      canvas.drawPath(_squircle(center, half), paint);
+      return;
+    }
     final rect = Rect.fromCircle(center: center, radius: half);
     canvas.drawRRect(RRect.fromRectAndRadius(rect, Radius.circular(half * 2 * shape.corner)), paint);
+  }
+
+  Path _squircle(Offset c, double half) {
+    final k = half * _squircleHandle;
+    return Path()
+      ..moveTo(c.dx + half, c.dy)
+      ..cubicTo(c.dx + half, c.dy + k, c.dx + k, c.dy + half, c.dx, c.dy + half)
+      ..cubicTo(c.dx - k, c.dy + half, c.dx - half, c.dy + k, c.dx - half, c.dy)
+      ..cubicTo(c.dx - half, c.dy - k, c.dx - k, c.dy - half, c.dx, c.dy - half)
+      ..cubicTo(c.dx + k, c.dy - half, c.dx + half, c.dy - k, c.dx + half, c.dy)
+      ..close();
   }
 
   @override

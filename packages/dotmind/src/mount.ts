@@ -15,14 +15,23 @@ export interface DotMindController {
   destroy(): void;
 }
 
+export const DEFAULT_VARIANT = "bare" as const;
+
+export function variantFromAttribute(value: string | null): "pill" | "bare" {
+  return value === "pill" ? "pill" : DEFAULT_VARIANT;
+}
+
 export const DOTMIND_CSS = `
 .dm{display:inline-flex;align-items:center;gap:.6em;font:500 var(--dm-font-size,15px)/1.2 var(--dm-font,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif);vertical-align:middle;max-width:100%}
-.dm--pill{padding:.35em 1.15em .35em .35em;border-radius:999px;background:var(--dm-bg,#0b0b0c);box-shadow:inset 0 0 0 1px var(--dm-edge,#26262a),0 10px 30px -14px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.04),0 0 24px -6px rgba(var(--dm-aura,0,0,0),0),0 0 72px 8px rgba(var(--dm-aura,0,0,0),0);transition:box-shadow .35s ease}
+.dm--pill{--dm-ink-d:#8a8a92;--dm-peak-d:#fff;padding:.35em 1.15em .35em .35em;border-radius:999px;background:var(--dm-bg,#0b0b0c);box-shadow:inset 0 0 0 1px var(--dm-edge,#26262a),0 10px 30px -14px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.04),0 0 24px -6px rgba(var(--dm-aura,0,0,0),0),0 0 72px 8px rgba(var(--dm-aura,0,0,0),0);transition:box-shadow .35s ease}
 .dm--pill.dm--aura{box-shadow:inset 0 0 0 1px var(--dm-edge,#26262a),0 10px 30px -14px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.04),0 0 24px -6px rgba(var(--dm-aura),var(--dm-aura-near,.55)),0 0 72px 8px rgba(var(--dm-aura),var(--dm-aura-far,.2))}
 .dm-well{display:block;flex:none;border-radius:24%;background:var(--dm-well,#050506);transition:box-shadow .35s ease}
 .dm--square .dm-well{border-radius:14%}
+.dm--bare{--dm-ink-d:color-mix(in srgb,currentColor 60%,transparent);--dm-peak-d:currentColor}
+.dm--bare .dm-well{background:transparent}
+.dm--bare .dm-label{--dm-glow:var(--dm-peak,var(--dm-peak-d))}
 .dm--bare.dm--aura .dm-well{box-shadow:0 0 18px 2px rgba(var(--dm-aura),var(--dm-aura-near,.55))}
-.dm-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:linear-gradient(100deg,var(--dm-ink,#8a8a92) 0%,var(--dm-ink,#8a8a92) 38%,var(--dm-peak,#fff) 47%,var(--dm-glow,#fff) 52%,var(--dm-ink,#8a8a92) 62%,var(--dm-ink,#8a8a92) 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:dm-shimmer var(--dm-shimmer,2.4s) linear infinite;transition:opacity .2s}
+.dm-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:linear-gradient(100deg,var(--dm-ink,var(--dm-ink-d)) 0%,var(--dm-ink,var(--dm-ink-d)) 38%,var(--dm-peak,var(--dm-peak-d)) 47%,var(--dm-glow,var(--dm-peak-d)) 52%,var(--dm-ink,var(--dm-ink-d)) 62%,var(--dm-ink,var(--dm-ink-d)) 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:dm-shimmer var(--dm-shimmer,2.4s) linear infinite;transition:opacity .2s}
 .dm[data-phase=idle] .dm-label,.dm[data-phase=done] .dm-label,.dm[data-phase=error] .dm-label{animation:none;background-position:100% 0}
 .dm-label[hidden]{display:none}
 @keyframes dm-shimmer{from{background-position:130% 0}to{background-position:-30% 0}}
@@ -118,7 +127,7 @@ function ensureLoop() {
 const toActivity = (a: Activity | Phase): Activity => (typeof a === "string" ? { phase: a } : a);
 
 export function mount(host: HTMLElement, options: DotMindOptions = {}, styleRoot?: Document | ShadowRoot): DotMindController {
-  let opts: DotMindOptions = { variant: "pill", size: 28, ...options };
+  let opts: DotMindOptions = { variant: DEFAULT_VARIANT, size: 28, ...options };
   injectStyles(styleRoot ?? host.ownerDocument);
 
   const root = host.ownerDocument.createElement("span");
@@ -160,7 +169,7 @@ export function mount(host: HTMLElement, options: DotMindOptions = {}, styleRoot
     const look = lookDefinition(opts.look);
     inst.shape = opts.shape ?? look.shape;
     const aura = opts.aura ?? look.aura;
-    root.className = `dm ${opts.variant === "bare" ? "dm--bare" : "dm--pill"}${aura ? " dm--aura" : ""}${inst.shape === "square" ? " dm--square" : ""}`;
+    root.className = `dm ${opts.variant === "pill" ? "dm--pill" : "dm--bare"}${aura ? " dm--aura" : ""}${inst.shape === "dot" ? "" : " dm--square"}`;
     root.dataset.look = opts.look ?? "classic";
   }
 

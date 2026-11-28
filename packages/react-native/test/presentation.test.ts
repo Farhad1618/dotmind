@@ -42,7 +42,7 @@ test("palette and scene overrides recolour and force the scene", () => {
 });
 
 test("busy phases read as a progress bar, resting phases as text", () => {
-  for (const phase of ["thinking", "tool", "writing", "waiting"] as const) {
+  for (const phase of ["thinking", "reasoning", "tool", "writing", "waiting"] as const) {
     const shown = present({ phase });
     assert.equal(shown.accessibilityRole, "progressbar", phase);
     assert.equal(shown.busy, true, phase);

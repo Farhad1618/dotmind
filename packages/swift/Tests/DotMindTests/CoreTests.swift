@@ -31,6 +31,8 @@ final class CoreTests: XCTestCase {
 
     func testLabelsFollowTheActivity() {
         XCTAssertEqual(labelFor(.thinking), "Thinking")
+        XCTAssertEqual(labelFor(.reasoning), "Reasoning")
+        XCTAssertEqual(labelFor(.using("recall")), "Remembering")
         XCTAssertEqual(labelFor(Activity(phase: .tool, kind: .search)), "Searching")
         XCTAssertEqual(labelFor(Activity(phase: .tool, tool: "get_weather", kind: .generic)), "Using get weather")
         XCTAssertEqual(labelFor(Activity(phase: .tool, kind: .search), labels: [.tool(.search): "Buscando"]), "Buscando")
@@ -43,6 +45,9 @@ final class CoreTests: XCTestCase {
 
     func testEachPhasePicksAScene() {
         XCTAssertEqual(sceneFor(.thinking), .comet)
+        XCTAssertEqual(sceneFor(.reasoning), .fork)
+        XCTAssertEqual(sceneFor(.using("save_memory")), .spiral)
+        XCTAssertEqual(sceneFor(.using("read_file"), look: .pixel), .lines)
         XCTAssertEqual(sceneFor(Activity(phase: .tool, kind: .search)), .radar)
         XCTAssertEqual(sceneFor(Activity(phase: .tool, kind: .database)), .stack)
         XCTAssertEqual(sceneFor(.writing), .type)

@@ -19,6 +19,10 @@ void main() {
       'read_file': ToolKind.file,
       'calculate_margin': ToolKind.compute,
       'get_weather': ToolKind.generic,
+      'memory_search': ToolKind.memory,
+      'save_memory': ToolKind.memory,
+      'recallFacts': ToolKind.memory,
+      'mem0': ToolKind.memory,
     };
     cases.forEach((name, kind) => expect(classifyTool(name), kind, reason: name));
     expect(classifyTool('get_weather', {'get_weather': ToolKind.browse}), ToolKind.browse);
@@ -28,6 +32,8 @@ void main() {
 
   test('labels follow the activity', () {
     expect(labelFor(const Activity(Phase.thinking)), 'Thinking');
+    expect(labelFor(const Activity(Phase.reasoning)), 'Reasoning');
+    expect(labelFor(const Activity(Phase.tool, kind: ToolKind.memory)), 'Remembering');
     expect(labelFor(const Activity(Phase.tool, kind: ToolKind.search)), 'Searching');
     expect(labelFor(const Activity(Phase.tool, tool: 'get_weather', kind: ToolKind.generic)), 'Using get weather');
     expect(

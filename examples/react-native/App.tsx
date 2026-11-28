@@ -16,6 +16,7 @@ import { playAgentTurn } from "./agentTurn";
 
 const SCRIPTED: readonly Activity[] = [
   { phase: "thinking" },
+  { phase: "reasoning" },
   { phase: "tool", tool: "web_search" },
   { phase: "tool", tool: "web_fetch" },
   { phase: "tool", tool: "bash" },
@@ -25,6 +26,7 @@ const SCRIPTED: readonly Activity[] = [
   { phase: "tool", tool: "translate_text" },
   { phase: "tool", tool: "deploy_service" },
   { phase: "tool", tool: "debug_trace" },
+  { phase: "tool", tool: "recall_memory" },
   { phase: "tool", tool: "get_weather" },
   { phase: "writing" },
   { phase: "waiting", tool: "deploy_config" },
@@ -49,6 +51,7 @@ const PIXEL_SCENES: readonly (readonly [SceneName, string])[] = [
   ["bug", "Debugging"],
   ["blocks", "Running code"],
   ["scan", "Searching"],
+  ["lines", "Reading files"],
 ];
 
 const LOOK_TITLES: Record<Look, string> = { classic: "Classic", icons: "Icons", pixel: "Pixel" };
@@ -161,7 +164,7 @@ export default function App() {
             <Text style={styles.heading}>Looks</Text>
             <Text style={styles.body}>
               Pick a look and the same states draw different pictures. Icons gives each job its own little icon and a
-              soft glow; pixel draws square cells like an old LCD. The switch re-skins the replay above and every state
+              soft glow; pixel draws squircle cells like an old LCD. The switch re-skins the replay above and every state
               below.
             </Text>
             <LookSwitch look={look} onChange={setLook} />

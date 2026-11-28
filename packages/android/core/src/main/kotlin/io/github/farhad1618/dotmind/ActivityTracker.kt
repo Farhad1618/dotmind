@@ -47,6 +47,7 @@ public class ActivityTracker(private val tools: Map<String, ToolKind> = emptyMap
                 Activity(Phase.THINKING, progress = progress)
             }
             is AgentEvent.Thinking -> Activity(Phase.THINKING, progress = progress + event.chars)
+            is AgentEvent.Reasoning -> Activity(Phase.REASONING, progress = progress + event.chars)
             is AgentEvent.Tool -> {
                 event.id?.let { openTools[it] = event.name }
                 Activity(Phase.TOOL, tool = event.name, kind = classifyTool(event.name, tools), progress = progress)

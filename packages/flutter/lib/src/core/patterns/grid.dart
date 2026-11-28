@@ -56,6 +56,8 @@ typedef Cell = (int, int);
 
 double mod(double a, double n) => ((a % n) + n) % n;
 
+int modInt(int a, int n) => ((a % n) + n) % n;
+
 List<Cell> bitmap(List<String> rows) => List.unmodifiable([
   for (var y = 0; y < rows.length; y++)
     for (var x = 0; x < rows[y].length; x++)

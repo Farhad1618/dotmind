@@ -3,6 +3,7 @@ sealed class AgentEvent {
 
   const factory AgentEvent.start() = StartEvent;
   const factory AgentEvent.thinking({int? chars}) = ThinkingEvent;
+  const factory AgentEvent.reasoning({int? chars}) = ReasoningEvent;
   const factory AgentEvent.tool(String name, {String? id}) = ToolEvent;
   const factory AgentEvent.toolInput({int? chars}) = ToolInputEvent;
   const factory AgentEvent.toolResult({String? id, bool error}) = ToolResultEvent;
@@ -38,6 +39,21 @@ final class ThinkingEvent extends AgentEvent {
 
   @override
   String toString() => 'ThinkingEvent(chars: $chars)';
+}
+
+final class ReasoningEvent extends AgentEvent {
+  const ReasoningEvent({this.chars});
+
+  final int? chars;
+
+  @override
+  bool operator ==(Object other) => other is ReasoningEvent && other.chars == chars;
+
+  @override
+  int get hashCode => Object.hash(ReasoningEvent, chars);
+
+  @override
+  String toString() => 'ReasoningEvent(chars: $chars)';
 }
 
 final class ToolEvent extends AgentEvent {

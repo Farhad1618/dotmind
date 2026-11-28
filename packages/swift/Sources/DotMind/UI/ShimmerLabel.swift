@@ -21,6 +21,10 @@ struct ShimmerLabel: View {
             )
     }
 
+    static func glow(for variant: DotMindVariant, theme: DotMindTheme, scene: Color) -> Color {
+        variant == .bare ? theme.peak : scene
+    }
+
     static func gradient(theme: DotMindTheme, glow: Color) -> Gradient {
         Gradient(stops: [
             .init(color: theme.ink, location: 0),

@@ -26,7 +26,7 @@ let package = Package(
         ),
         .testTarget(
             name: "DotMindTests",
-            dependencies: ["DotMindCore"],
+            dependencies: ["DotMindCore", "DotMind"],
             path: "packages/swift/Tests/DotMindTests"
         ),
     ]

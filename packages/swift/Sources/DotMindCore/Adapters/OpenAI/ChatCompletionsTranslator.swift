@@ -12,7 +12,7 @@ public struct ChatCompletionsTranslator: EventTranslator {
         let choice = chunk.choices?.first
         let delta = choice?.delta
         if let reasoning = (delta?.reasoning ?? delta?.reasoningContent).nonEmpty {
-            events.append(.thinking(chars: reasoning.jsLength))
+            events.append(.reasoning(chars: reasoning.jsLength))
         }
         for call in delta?.toolCalls ?? [] {
             if let name = call.function?.name.nonEmpty { events.append(.tool(name: name, id: call.id)) }

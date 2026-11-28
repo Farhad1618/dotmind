@@ -27,7 +27,7 @@ final class OpenAIAdapterTests: XCTestCase {
             ]),
             tracker: tracker
         )
-        XCTAssertEqual(recorder.seen, ["idle", "thinking", "tool:web_search", "thinking", "writing", "tool:read_file"])
+        XCTAssertEqual(recorder.seen, ["idle", "thinking", "reasoning", "tool:web_search", "thinking", "writing", "tool:read_file"])
         XCTAssertEqual(tracker.activity.kind, .file)
     }
 
@@ -68,7 +68,7 @@ final class OpenAIAdapterTests: XCTestCase {
             ]),
             tracker: tracker
         )
-        XCTAssertEqual(recorder.seen, ["idle", "thinking", "writing", "tool:search_docs"])
+        XCTAssertEqual(recorder.seen, ["idle", "thinking", "reasoning", "writing", "tool:search_docs"])
     }
 
     func testChatCompletionsDecodeFromRawServerSentEventsAndSkipDone() async throws {
@@ -84,7 +84,7 @@ final class OpenAIAdapterTests: XCTestCase {
         let tracker = ActivityTracker()
         let recorder = PhaseRecorder(tracker)
         try await followChatCompletions(lines(stream).serverSentEvents(ChatCompletionChunk.self), tracker: tracker)
-        XCTAssertEqual(recorder.seen, ["idle", "thinking", "writing", "done"])
+        XCTAssertEqual(recorder.seen, ["idle", "thinking", "reasoning", "writing", "done"])
         XCTAssertEqual(tracker.activity.progress, 12)
     }
 

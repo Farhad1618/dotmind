@@ -10,6 +10,7 @@ String toolLabelKey(ToolKind kind) => 'tool:${kind.name}';
 const Map<String, String> defaultLabels = {
   'idle': 'Ready',
   'thinking': 'Thinking',
+  'reasoning': 'Reasoning',
   'writing': 'Writing',
   'waiting': 'Waiting for you',
   'error': 'Something went wrong',
@@ -23,6 +24,7 @@ const Map<String, String> defaultLabels = {
   'tool:translate': 'Translating',
   'tool:deploy': 'Deploying',
   'tool:debug': 'Debugging',
+  'tool:memory': 'Remembering',
   'tool:generic': 'Using a tool',
 };
 

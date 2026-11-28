@@ -1,6 +1,7 @@
 import type { ToolKind } from "./types.ts";
 
 const RULES: ReadonlyArray<readonly [ToolKind, readonly string[]]> = [
+  ["memory", ["memory", "memories", "remember", "recall", "memorize", "memorise", "mem0"]],
   ["search", ["search", "find", "lookup", "grep", "retriev", "rag", "google", "bing", "glob"]],
   ["database", ["sql", "db", "database", "table", "query", "clickhouse", "postgres", "bigquery", "snowflake", "mongo", "redis"]],
   ["browse", ["browse", "browser", "navigate", "fetch", "url", "scrape", "crawl", "http", "page", "click", "screenshot", "computer", "web"]],

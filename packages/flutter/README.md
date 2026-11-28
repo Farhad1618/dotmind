@@ -6,7 +6,8 @@ This is the Flutter port of [dotmind](https://github.com/Farhad1618/dotmind). It
 
 | The model is… | The dots show | The label says |
 |---|---|---|
-| reasoning | a comet tracing a figure-eight | Thinking |
+| waiting on the model | a comet tracing a figure-eight | Thinking |
+| reasoning | a tree forking upward | Reasoning |
 | calling a search tool (`web_search`, `search_docs`, `grep`) | a radar sweep with blips | Searching |
 | fetching or browsing (`web_fetch`, `navigate`) | a turning globe | Browsing |
 | running code (`bash`, `code_interpreter`) | a cursor typing between `< >` | Running code |
@@ -15,7 +16,8 @@ This is the Flutter port of [dotmind](https://github.com/Farhad1618/dotmind). It
 | calculating (`calculate_margin`, `plot`) | a breathing diamond | Calculating |
 | translating (`translate_text`, `i18n_sync`) | one glyph sweeping into another | Translating |
 | deploying (`deploy_service`, `kubectl_apply`) | a rocket lifting off | Deploying |
-| debugging (`set_breakpoint`, `parse_traceback`) | a bug assembling from noise | Debugging |
+| debugging (`set_breakpoint`, `parse_traceback`) | a bug that keeps scanning and glitching | Debugging |
+| using memory (`save_memory`, `recall_facts`) | a spiral winding into the centre | Remembering |
 | any other tool (`get_weather`) | a trace around the edge | Using get weather |
 | writing the answer | lines filling in as text arrives | Writing |
 | waiting for approval | a slow spinner | Waiting for you |
@@ -28,7 +30,7 @@ The writing scene moves one dot for every four characters received, the matrix s
 
 ```yaml
 dependencies:
-  dotmind: ^0.2.0
+  dotmind: ^0.3.0
 ```
 
 ## Follow a stream
@@ -90,13 +92,13 @@ const DotMind(scene: Scene.ember, label: 'Thinking');
 
 ## Looks
 
-A look re-skins every state at once. It picks the scenes, the cell shape and whether the pill glows.
+A look re-skins every state at once. It picks the scenes, the cell shape and whether it glows.
 
 | Look | Scenes it changes | Shape | Aura |
 |---|---|---|---|
 | `Look.classic` | none | dots | off |
 | `Look.icons` | thinking → `neural`, done → `verified`, search → `magnifier`, translate → `glyph`, compute → `sort`, deploy → `rocket` | dots | on |
-| `Look.pixel` | debug → `bug`, code → `blocks`, search → `scan` | squares | off |
+| `Look.pixel` | debug → `bug`, code → `blocks`, search → `scan`, file → `lines` | squircles | off |
 
 ```dart
 DotMind(tracker: tracker, look: Look.icons);
@@ -131,7 +133,7 @@ tracker
 |---|---|---|
 | `activity` | `Activity.idle` | What to show. A tool name without a kind is classified for you. |
 | `tracker` | | Follow a tracker or any `ValueListenable<Activity>`. Takes precedence over `activity`. |
-| `variant` | `DotMindVariant.pill` | `pill` or `bare` (no background, for inline use). |
+| `variant` | `DotMindVariant.bare` | `bare` (dots and label on your own background) or `pill` (dark capsule). |
 | `size` | `28` | Matrix size in logical pixels. |
 | `label` | from state | Fixed text. |
 | `showLabel` | `true` | Hide the text. Screen readers still hear the state. |
@@ -139,11 +141,11 @@ tracker
 | `palette` | | Recolour any scene: `{Scene.radar: Rgb(0, 200, 120)}`. |
 | `scene` | from state | Force one scene, ignoring the state. |
 | `look` | `Look.classic` | `classic`, `icons` or `pixel`. |
-| `shape` | from look | `CellShape.dot` or `CellShape.square`. |
+| `shape` | from look | `CellShape.dot`, `CellShape.square` or `CellShape.squircle`. |
 | `scenes` | | Pick the scene per state: `{SceneKey.toolSearch: Scene.magnifier}`. Beats the look, loses to `scene`. |
 | `aura` | from look | A glow in the scene colour around the pill, or the well when bare. Cross-fades with the scene. |
 | `reducedMotion` | system setting | Show a still frame per state. |
-| `style` | dark pill | `DotMindStyle` with background, edge, well, ink, peak, text style and shimmer period. |
+| `style` | `DotMindStyle()` | Background, edge, well, ink, peak, text style and shimmer period. In bare, a default well is not painted and default ink and peak follow `DefaultTextStyle`. |
 
 ## Behaviour
 
@@ -154,7 +156,7 @@ tracker
 
 ## Architecture
 
-- `lib/src/core`: pure logic with no widget imports. Types, tool classification, labels, scene keys, looks, cell shapes, scene selection, the 26 patterns, `DotRenderer` and `ActivityTracker`.
+- `lib/src/core`: pure logic with no widget imports. Types, tool classification, labels, scene keys, looks, cell shapes, scene selection, the 29 patterns, `DotRenderer` and `ActivityTracker`.
 - `lib/src/adapters`: stream translators that map provider events to `AgentEvent`s.
 - `lib/src/widgets`: `DotMind`, the ticker-driven matrix, its painter, the aura and the shimmer label.
 
@@ -162,7 +164,7 @@ The rendering contract lives in [`spec/SPEC.md`](https://github.com/Farhad1618/d
 
 ## Example
 
-`example/lib/main.dart` shows a live turn and every state under a Look switch, the icons and pixel scenes, the original ambient scenes and the bare variant.
+`example/lib/main.dart` shows a live turn and every state under a Look switch, the icons and pixel scenes, the original ambient scenes and the pill variant.
 
 ## License
 

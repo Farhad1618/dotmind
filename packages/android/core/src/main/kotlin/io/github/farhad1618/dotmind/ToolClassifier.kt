@@ -1,6 +1,7 @@
 package io.github.farhad1618.dotmind
 
 private val RULES: List<Pair<ToolKind, List<String>>> = listOf(
+    ToolKind.MEMORY to listOf("memory", "memories", "remember", "recall", "memorize", "memorise", "mem0"),
     ToolKind.SEARCH to listOf("search", "find", "lookup", "grep", "retriev", "rag", "google", "bing", "glob"),
     ToolKind.DATABASE to listOf(
         "sql", "db", "database", "table", "query", "clickhouse", "postgres", "bigquery", "snowflake", "mongo", "redis",

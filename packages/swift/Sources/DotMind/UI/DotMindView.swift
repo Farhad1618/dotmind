@@ -11,7 +11,7 @@ public struct DotMindView: View {
 
     public init(
         activity: Activity = .idle,
-        variant: DotMindVariant = .pill,
+        variant: DotMindVariant = .standard,
         size: CGFloat = 28,
         label: DotMindLabel = .automatic,
         labels: [LabelKey: String] = [:],
@@ -41,7 +41,7 @@ public struct DotMindView: View {
 
     public init(
         tracker: ActivityTracker,
-        variant: DotMindVariant = .pill,
+        variant: DotMindVariant = .standard,
         size: CGFloat = 28,
         label: DotMindLabel = .automatic,
         labels: [LabelKey: String] = [:],

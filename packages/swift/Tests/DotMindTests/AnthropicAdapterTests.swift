@@ -10,7 +10,7 @@ final class AnthropicAdapterTests: XCTestCase {
         try await followAnthropicStream(events, tracker: tracker)
         XCTAssertEqual(
             recorder.seen,
-            ["idle", "thinking", "tool:web_search", "thinking", "tool:run_sql", "thinking", "writing", "done"]
+            ["idle", "thinking", "reasoning", "tool:web_search", "thinking", "reasoning", "tool:run_sql", "thinking", "reasoning", "writing", "done"]
         )
     }
 

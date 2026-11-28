@@ -5,6 +5,7 @@ import io.github.farhad1618.dotmind.pattern.PatternContext
 import io.github.farhad1618.dotmind.pattern.Patterns
 import kotlin.math.abs
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class PatternTest {
@@ -64,6 +65,19 @@ class PatternTest {
         Patterns[Scene.CROSS].render(0.1 * (0.6 + 0.6 * renderer.level), target, PatternContext(renderer.level, 0.0))
         val differsFromBoth = mid.indices.any { abs(mid[it] - before[it]) > 0.05f && abs(mid[it] - target[it]) > 0.05f }
         assertTrue(differsFromBoth)
+    }
+
+    @Test
+    fun theBugDriftsAndAnOverrideTurnsItOff() {
+        val drifting = DotRenderer(Scene.BUG)
+        drifting.step(2.5)
+        assertTrue(drifting.color() != SceneColors[Scene.BUG])
+        val fixed = DotRenderer(Scene.BUG, Rgb(1, 2, 3))
+        fixed.step(2.5)
+        assertEquals(Rgb(1, 2, 3), fixed.color())
+        val out = DoubleArray(3)
+        drifting.colorInto(out)
+        assertEquals(drifting.color().green, out[1], 1e-9)
     }
 
     @Test

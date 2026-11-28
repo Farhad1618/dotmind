@@ -38,7 +38,7 @@ function Examples() {
     <>
       <DotMind activity="thinking" />
       <DotMind activity={{ phase: "tool", tool: "web_search" }} />
-      <DotMind activity="writing" variant="bare" size={18} />
+      <DotMind activity="writing" variant="pill" size={18} />
       <DotMind scene="ember" label="Thinking" />
       <DotMind activity={{ phase: "tool", tool: "deploy_service" }} look="icons" />
       <DotMind activity={{ phase: "tool", tool: "debug_trace" }} look="pixel" />
@@ -49,13 +49,13 @@ function Examples() {
 
 ### Looks
 
-A look re-skins every state at once. It picks the scenes, the cell shape and whether the pill glows.
+A look re-skins every state at once. It picks the scenes, the cell shape and whether it glows.
 
 | Look | Scenes | Shape | Aura |
 |---|---|---|---|
 | `classic` | the original scenes | dot | off |
 | `icons` | thinking → `neural`, done → `verified`, search → `magnifier`, translate → `glyph`, compute → `sort`, deploy → `rocket` | dot | on |
-| `pixel` | debug → `bug`, code → `blocks`, search → `scan` | square | off |
+| `pixel` | debug → `bug`, code → `blocks`, search → `scan`, file → `lines` | squircle | off |
 
 States a look does not list keep their classic scene. An unknown look falls back to `classic`. `shape` and `aura` override the look, and `scenes` overrides single states by scene key (the phase, or `tool:<kind>`):
 
@@ -65,7 +65,7 @@ States a look does not list keep their classic scene. An unknown look falls back
 <DotMind tracker={tracker} shape="square" />
 ```
 
-The scene is the first match of `scene`, then `scenes`, then the look, then the classic table. Square cells are rounded squares, 0.8 of the cell step with corners at 22% of the side, drawn at 20% base alpha, and the well's corners tighten from 24% to 14%. The aura is a soft glow in the current scene colour around the pill, or around the matrix well when `variant="bare"`. It cross-fades to each new scene colour over 0.35 s, and switches instantly under reduced motion.
+The scene is the first match of `scene`, then `scenes`, then the look, then the classic table. Square cells are rounded squares, 0.8 of the cell step with corners at 22% of the side, drawn at 20% base alpha. Squircle cells are the same size with a continuous-curve outline (corner 22.37%), also at 20% base alpha. For both, the well's corners tighten from 24% to 14%. The `bug` scene drifts between blue and green every 5 s unless `palette` overrides its colour. The aura is a soft glow in the current scene colour around the pill, or around the matrix well when `variant="bare"`. It cross-fades to each new scene colour over 0.35 s, and switches instantly under reduced motion.
 
 ### Anthropic SDK stream
 
@@ -138,14 +138,14 @@ tracker.push({ type: "finish" });
 |---|---|---|
 | `activity` | `idle` | What to show. A string is shorthand for `{ phase }`. |
 | `tracker` | | Follow an `ActivityTracker`. Updates skip React renders. |
-| `variant` | `pill` | `pill` or `bare` (no background, for inline use). |
+| `variant` | `bare` | `bare` (dots and label on your own background) or `pill` (dark capsule). In bare the label is black or white by `useColorScheme` unless `theme.ink` is set. |
 | `size` | `28` | Matrix size in points. |
 | `label` | from state | Fixed text, or `false` to hide it. The accessibility label stays. |
 | `labels` | English | Override any label, e.g. `{ "tool:search": "Buscando" }`. |
 | `palette` | | Recolour any scene: `{ radar: [0, 200, 120] }`. |
 | `scene` | from state | Force one scene, ignoring the state. |
 | `look` | `classic` | `classic`, `icons` or `pixel`. Picks the scenes, the cell shape and the aura. |
-| `shape` | from look | `dot` or `square` cells. |
+| `shape` | from look | `dot`, `square` or `squircle` cells. |
 | `scenes` | | Override the scene for any state, e.g. `{ "tool:deploy": "rocket", thinking: "orbit" }`. |
 | `aura` | from look | Glow in the scene colour around the pill or the bare well. On for `icons`. |
 | `reducedMotion` | system setting | Show a still frame per state. |

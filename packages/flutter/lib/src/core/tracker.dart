@@ -46,6 +46,8 @@ class ActivityTracker extends ChangeNotifier implements ValueListenable<Activity
         _set(Activity(Phase.thinking, progress: progress));
       case ThinkingEvent(:final chars):
         _set(Activity(Phase.thinking, progress: progress + (chars ?? 0)));
+      case ReasoningEvent(:final chars):
+        _set(Activity(Phase.reasoning, progress: progress + (chars ?? 0)));
       case ToolEvent(:final name, :final id):
         if (id != null) _openTools[id] = name;
         _set(_toolActivity(Phase.tool, name, progress));

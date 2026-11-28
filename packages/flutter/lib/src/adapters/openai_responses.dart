@@ -36,7 +36,7 @@ final class OpenAIResponsesTranslator {
       'response.output_item.added' => _added(item),
       'response.output_item.done' => _done(item),
       'response.reasoning_summary_text.delta' ||
-      'response.reasoning_text.delta' => [ThinkingEvent(chars: jsonLength(event, 'delta'))],
+      'response.reasoning_text.delta' => [ReasoningEvent(chars: jsonLength(event, 'delta'))],
       'response.output_text.delta' || 'response.refusal.delta' => [TextEvent(chars: jsonLength(event, 'delta'))],
       'response.function_call_arguments.delta' ||
       'response.custom_tool_call_input.delta' ||
@@ -51,7 +51,7 @@ final class OpenAIResponsesTranslator {
   List<AgentEvent> _added(Map<Object?, Object?>? item) {
     final type = jsonString(item, 'type');
     if (item == null || type == null) return const [];
-    if (type == 'reasoning') return const [ThinkingEvent()];
+    if (type == 'reasoning') return const [ReasoningEvent()];
     if (type == 'message') return const [TextEvent(chars: 0)];
     if (type == 'mcp_approval_request') {
       return [ApprovalEvent(name: jsonString(item, 'name'), id: jsonString(item, 'id'))];

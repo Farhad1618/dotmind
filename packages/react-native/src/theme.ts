@@ -1,3 +1,5 @@
+import { bareInk } from "./layout.ts";
+
 export interface DotMindTheme {
   background: string;
   edge: string;
@@ -26,4 +28,8 @@ export const DEFAULT_THEME: DotMindTheme = {
 
 export function resolveTheme(theme: Partial<DotMindTheme> | undefined): DotMindTheme {
   return theme ? { ...DEFAULT_THEME, ...theme } : DEFAULT_THEME;
+}
+
+export function bareTheme(theme: Partial<DotMindTheme> | undefined, scheme: "light" | "dark" | null | undefined): DotMindTheme {
+  return { ...DEFAULT_THEME, well: "transparent", ...bareInk(scheme), ...theme };
 }

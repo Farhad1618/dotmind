@@ -3,7 +3,10 @@ package io.github.farhad1618.dotmind
 import io.github.farhad1618.dotmind.pattern.CELLS
 import io.github.farhad1618.dotmind.pattern.PatternContext
 import io.github.farhad1618.dotmind.pattern.Patterns
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.double
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -71,6 +74,22 @@ class GoldenParityTest {
             assertEquals(GoldenFixture.string(entry, "look"), look.id, where)
             assertEquals(Scene.fromId(GoldenFixture.string(entry, "scene")!!), sceneFor(activity, look), where)
             assertEquals(GoldenFixture.string(entry, "label"), labelFor(activity), where)
+        }
+    }
+
+    @Test
+    fun driftingSceneColorsMatchTheReference() {
+        val entries = GoldenFixture.list("colors")
+        assertTrue(entries.isNotEmpty())
+        for (entry in entries) {
+            val scene = Scene.fromId(GoldenFixture.string(entry, "scene")!!)
+            val t = GoldenFixture.double(entry, "t")
+            val expected = entry.getValue("rgb").jsonArray.map { it.jsonPrimitive.double }
+            val actual = SceneDrift.color(SceneColors[scene], SceneDrift[scene], t)
+            val where = "${scene.id} t=$t"
+            assertTrue(abs(expected[0] - actual.red) <= tolerance, "$where red: ${actual.red} vs ${expected[0]}")
+            assertTrue(abs(expected[1] - actual.green) <= tolerance, "$where green: ${actual.green} vs ${expected[1]}")
+            assertTrue(abs(expected[2] - actual.blue) <= tolerance, "$where blue: ${actual.blue} vs ${expected[2]}")
         }
     }
 

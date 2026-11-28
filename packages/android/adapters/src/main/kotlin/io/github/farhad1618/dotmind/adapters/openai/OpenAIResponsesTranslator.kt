@@ -12,7 +12,7 @@ public class OpenAIResponsesTranslator : StreamTranslator<OpenAIResponsesEvent> 
             "response.output_item.done" -> item?.let(::itemDone).orEmpty()
             "response.reasoning_summary_text.delta",
             "response.reasoning_text.delta",
-            -> listOf(AgentEvent.Thinking(event.delta?.length ?: 0))
+            -> listOf(AgentEvent.Reasoning(event.delta?.length ?: 0))
             "response.output_text.delta",
             "response.refusal.delta",
             -> listOf(AgentEvent.Text(event.delta?.length ?: 0))
@@ -29,7 +29,7 @@ public class OpenAIResponsesTranslator : StreamTranslator<OpenAIResponsesEvent> 
     }
 
     private fun itemAdded(item: OpenAIResponseItem): List<AgentEvent> = when (item.type) {
-        "reasoning" -> listOf(AgentEvent.Thinking())
+        "reasoning" -> listOf(AgentEvent.Reasoning())
         "message" -> listOf(AgentEvent.Text(0))
         "mcp_approval_request" -> listOf(AgentEvent.Approval(item.name, item.id))
         else -> toolName(item)?.takeIf { it.isNotEmpty() }?.let { listOf(AgentEvent.Tool(it, item.callId ?: item.id)) }.orEmpty()

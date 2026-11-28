@@ -20,19 +20,23 @@ const List<List<Cell>> _bugLegs = [
   [(0, 3), (7, 3), (0, 5), (7, 5), (1, 7), (6, 7)],
   [(0, 4), (7, 4), (0, 6), (7, 6), (2, 7), (5, 7)],
 ];
-final List<Cell> _bugSprite = List.unmodifiable([..._bugHead, ..._bugAbdomen, ..._bugAntennae, ..._bugLegs[0]]);
 const double _bugPeriod = 6.3;
-const double _bugSparkle = 0.9;
-const double _bugScan = 1.6;
-const double _bugForm = 2.5;
+const double _bugForm = 1.4;
 const double _bugFade = 5.2;
+const double _bugScanRow = 0.2;
+const double _bugGlitch = 0.35;
+final Float32List _bugRow = Float32List(8);
 
 void _sparkle(Float32List o, double t, double amount) {
-  final k = (t / 0.35).floor();
+  final k = (t / _bugGlitch).floor();
   for (var i = 0; i < cellCount; i++) {
     if (hash(i, k) > 1 - 0.14 * amount) o[i] = math.max(o[i], 0.35 + 0.6 * hash(i, k + 0.5));
   }
 }
+
+const List<int> _lineWidths = [8, 6, 7, 5];
+const double _lineRead = 0.45;
+final double _lineCycle = _lineRead * _lineWidths.length + 0.6;
 
 typedef _Piece = ({List<Cell> cells, int start, int land, int y});
 
@@ -92,48 +96,50 @@ const double _scanPass = _scanRow * 8;
 void bug(double t, Float32List o, PatternContext ctx) {
   clear(o);
   final u = mod(t, _bugPeriod);
-  if (u < _bugSparkle) {
-    _sparkle(o, t, 1);
-    return;
-  }
-  if (u < _bugScan) {
-    _sparkle(o, t, 0.6);
-    final row = ((u - _bugSparkle) / (_bugScan - _bugSparkle) * 8).floor();
-    for (var x = 0; x < gridSize; x++) {
-      light(o, x, row, 1);
-      light(o, x, row - 1, 0.45);
-    }
-    return;
-  }
+  final presence = u < _bugForm
+      ? u / _bugForm
+      : u < _bugFade
+      ? 1.0
+      : 1 - (u - _bugFade) / (_bugPeriod - _bugFade);
+  _sparkle(o, t, 1 - 0.7 * presence);
   final legs = _bugLegs[(t / 0.3).floor() % 2];
-  if (u < _bugForm) {
-    final s = (u - _bugScan) / (_bugForm - _bugScan);
-    _sparkle(o, t, 1 - s);
-    for (final (x, y) in _bugSprite) {
-      if (hash(cellAt(x, y), 21) < s * 1.15) light(o, x, y, 0.85);
-    }
-    return;
+  final solid = presence * 1.15;
+  final dim = 0.5 + 0.5 * presence;
+  for (final (x, y) in _bugHead) {
+    if (hash(cellAt(x, y), 21) < solid) light(o, x, y, 0.95 * dim);
   }
-  if (u >= _bugFade) {
-    final s = (u - _bugFade) / (_bugPeriod - _bugFade);
-    _sparkle(o, t, s);
-    for (final (x, y) in _bugSprite) {
-      if (hash(cellAt(x, y), 21) >= s) light(o, x, y, 0.85 * (1 - s * 0.5));
-    }
-    return;
-  }
-  lightCells(o, _bugHead, 0.95);
   for (final (x, y) in _bugAbdomen) {
-    light(o, x, y, x == 3 || x == 4 ? 0.6 : 0.85);
+    if (hash(cellAt(x, y), 21) < solid) light(o, x, y, (x == 3 || x == 4 ? 0.6 : 0.85) * dim);
   }
-  lightCells(o, _bugAntennae, 0.8);
-  lightCells(o, legs, 0.8);
-  final blink = u > 3.9 && u < 4.08;
-  for (final (x, y) in _bugEyes) {
-    o[cellAt(x, y)] = blink ? 0.95 : 1.5;
+  for (final (x, y) in _bugAntennae) {
+    if (hash(cellAt(x, y), 21) < solid) light(o, x, y, 0.8 * dim);
   }
-  final (px, py) = _bugAbdomen[(hash((t / 0.35).floor(), 23) * _bugAbdomen.length).floor()];
-  light(o, px, py, 1.3);
+  for (final (x, y) in legs) {
+    if (hash(cellAt(x, y), 21) < solid) light(o, x, y, 0.8 * dim);
+  }
+  if (presence >= 1) {
+    final blink = u > 3.9 && u < 4.08;
+    for (final (x, y) in _bugEyes) {
+      o[cellAt(x, y)] = blink ? 0.95 : 1.5;
+    }
+  }
+  final row = (mod(t, _bugScanRow * 8) / _bugScanRow).floor();
+  for (var x = 0; x < gridSize; x++) {
+    final i = cellAt(x, row);
+    o[i] = o[i] > 0.3 ? math.min(1.5, o[i] + 0.45) : 0.5;
+    if (row > 0 && o[i - 8] < 0.22) o[i - 8] = 0.22;
+  }
+  final k = (t / _bugGlitch).floor();
+  if (hash(k, 29) > 0.55) {
+    final y = (hash(k, 31) * 8).floor();
+    final shift = hash(k, 37) > 0.5 ? 1 : -1;
+    for (var x = 0; x < gridSize; x++) {
+      _bugRow[x] = o[cellAt(modInt(x - shift, 8), y)];
+    }
+    for (var x = 0; x < gridSize; x++) {
+      o[cellAt(x, y)] = _bugRow[x];
+    }
+  }
 }
 
 void blocks(double t, Float32List o, PatternContext ctx) {
@@ -179,5 +185,27 @@ void scan(double t, Float32List o, PatternContext ctx) {
           : v;
     }
     o[i] = v;
+  }
+}
+
+void lines(double t, Float32List o, PatternContext ctx) {
+  clear(o);
+  final u = mod(t, _lineCycle);
+  final line = (u / _lineRead).floor();
+  for (var k = 0; k < _lineWidths.length; k++) {
+    final w = _lineWidths[k];
+    final y = k * 2;
+    final cursor = k == line ? ((u - line * _lineRead) / _lineRead * (w + 1)).floor() : -1;
+    for (var x = 0; x < w; x++) {
+      o[cellAt(x, y)] = k < line
+          ? 0.6
+          : k > line
+          ? 0.22
+          : x < cursor
+          ? 0.9
+          : x == cursor
+          ? 1.5
+          : 0.22;
+    }
   }
 }

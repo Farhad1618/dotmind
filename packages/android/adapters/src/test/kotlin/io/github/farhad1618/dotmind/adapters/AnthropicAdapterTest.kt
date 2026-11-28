@@ -30,7 +30,7 @@ class AnthropicAdapterTest {
         val events = recordedTurn().map { Json.parseToJsonElement(it).jsonObject }
         followAnthropicStream(events.asFlow().asAnthropicEvents(), tracker)
         assertEquals(
-            listOf("idle", "thinking", "tool:web_search", "thinking", "tool:run_sql", "thinking", "writing", "done"),
+            listOf("idle", "thinking", "reasoning", "tool:web_search", "thinking", "reasoning", "tool:run_sql", "thinking", "reasoning", "writing", "done"),
             seen,
         )
     }

@@ -8,7 +8,8 @@ Dot-matrix status indicators for AI interfaces. Instead of a loader you switch o
 
 | The model is… | The dots show | The label says |
 |---|---|---|
-| reasoning | a comet tracing a figure-eight | Thinking |
+| waiting on the model | a comet tracing a figure-eight | Thinking |
+| reasoning | a tree forking upward | Reasoning |
 | calling a search tool (`web_search`, `search_docs`, `grep`) | a radar sweep with blips | Searching |
 | fetching or browsing (`web_fetch`, `navigate`) | a turning globe | Browsing |
 | running code (`bash`, `code_interpreter`) | a cursor typing between `< >` | Running code |
@@ -17,7 +18,8 @@ Dot-matrix status indicators for AI interfaces. Instead of a loader you switch o
 | calculating (`calculate_margin`, `plot`) | a breathing diamond | Calculating |
 | translating (`translate_text`, `localize`) | a glyph morphing from A to 文 | Translating |
 | deploying (`deploy_service`, `kubectl`, `release`) | a rocket lifting off its pad | Deploying |
-| debugging (`debugger_step`, `breakpoint`) | a bug assembling, legs wiggling | Debugging |
+| debugging (`debugger_step`, `breakpoint`) | a bug that keeps scanning and glitching | Debugging |
+| using memory (`memory`, `recall`, `save_memory`) | a spiral winding into the centre | Remembering |
 | any other tool (`get_weather`) | a trace around the edge | Using get weather |
 | writing the answer | lines filling in as text arrives | Writing |
 | waiting for approval | a slow spinner | Waiting for you |
@@ -38,7 +40,7 @@ Three looks ship in the box. Pick one with `look`; the same stream drives all of
 |---|---|---|
 | `classic` (default) | round dots | The scenes above. |
 | `icons` | round dots + coloured glow | Thinking draws a firing neural net, search a wandering magnifier, translate morphs A into 文, compute sorts a bar chart, deploy launches a rocket, done draws a check with a ring. |
-| `pixel` | square cells | Debugging assembles a pixel bug, code stacks falling blocks, search scans rows like an old LCD. |
+| `pixel` | squircle cells | Debugging is a pixel bug that keeps scanning and glitching while its colour drifts, code stacks falling blocks, search scans rows like an old LCD, reading files lights lines one by one. |
 
 ```tsx
 <DotMind tracker={tracker} look="icons" />
@@ -46,7 +48,7 @@ Three looks ship in the box. Pick one with `look`; the same stream drives all of
 <DotMind tracker={tracker} scenes={{ thinking: "neural", "tool:code": "blocks" }} shape="square" aura />
 ```
 
-Every scene works with every look: `scenes` maps any state (`thinking`, `writing`, `tool:search`, `tool:deploy`…) to any of the 26 scenes, and `shape` and `aura` override the look's defaults.
+Every scene works with every look: `scenes` maps any state (`thinking`, `writing`, `tool:search`, `tool:deploy`…) to any of the 29 scenes, and `shape` and `aura` override the look's defaults.
 
 ## Install
 
@@ -98,7 +100,7 @@ Or drive it yourself:
 <script type="module">import "dotmind/element/define";</script>
 
 <dot-mind phase="tool" tool="web_search"></dot-mind>
-<dot-mind phase="writing" variant="bare" size="18"></dot-mind>
+<dot-mind phase="writing" variant="pill" size="18"></dot-mind>
 ```
 
 ```js
@@ -136,15 +138,15 @@ When a turn ends because the model asked your code to run a tool (`stop_reason: 
 |---|---|---|
 | `activity` / `phase`, `tool`, `kind` | `idle` | What to show. A string is shorthand for `{ phase }`. |
 | `tracker` / `.connect(tracker)` | | Follow a tracker; updates skip React renders. |
-| `variant` | `pill` | `pill` or `bare` (no background, for inline use). |
+| `variant` | `bare` | `bare` (dots and label on your own background) or `pill` (dark capsule). |
 | `size` | `28` | Matrix size in CSS pixels. |
 | `label` | from state | Fixed text, or `false` to hide it. |
 | `labels` | English | Override any label, e.g. `{ "tool:search": "Buscando" }`. |
 | `palette` | | Recolour any scene: `{ radar: [0, 200, 120] }`. |
 | `look` | `classic` | `classic`, `icons` or `pixel`. Sets the scenes, cell shape and glow. |
 | `scenes` | | Pick the scene per state, e.g. `{ thinking: "neural", "tool:search": "scan" }`. |
-| `shape` | from look | `dot` or `square`. |
-| `aura` | from look | Soft glow around the pill in the current scene colour. |
+| `shape` | from look | `dot`, `square` or `squircle` (the continuous corner Apple uses on app icons). |
+| `aura` | from look | Soft glow behind the matrix (or around the pill) in the current scene colour. |
 | `scene` | from state | Force one scene, ignoring the state. |
 | `reducedMotion` | system setting | Show a still frame per state. |
 
@@ -172,7 +174,7 @@ The core is plain math: each scene is a function from time and progress to 64 br
 
 ## Credits
 
-The pill-and-matrix look and the eight fixed scenes (`ember`, `orbit`, `prism`, `serpent`, `circuit`, `pulse`, `comet`, `halo`) are recreated from a design by [@guanmo_ai](https://x.com/guanmo_ai/status/2125789137353478251).
+The optional `pill` variant and the eight fixed scenes (`ember`, `orbit`, `prism`, `serpent`, `circuit`, `pulse`, `comet`, `halo`) are recreated from a design by [@guanmo_ai](https://x.com/guanmo_ai/status/2125789137353478251).
 
 ## License
 

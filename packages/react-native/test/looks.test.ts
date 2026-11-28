@@ -8,13 +8,23 @@ test("each look brings its shape and aura", () => {
   assert.deepEqual(lookStyle({}), { shape: "dot", aura: false });
   assert.deepEqual(lookStyle({ look: "classic" }), { shape: "dot", aura: false });
   assert.deepEqual(lookStyle({ look: "icons" }), { shape: "dot", aura: true });
-  assert.deepEqual(lookStyle({ look: "pixel" }), { shape: "square", aura: false });
+  assert.deepEqual(lookStyle({ look: "pixel" }), { shape: "squircle", aura: false });
 });
 
 test("shape and aura options override the look", () => {
   assert.deepEqual(lookStyle({ look: "pixel", shape: "dot", aura: true }), { shape: "dot", aura: true });
   assert.deepEqual(lookStyle({ look: "icons", aura: false }), { shape: "dot", aura: false });
   assert.deepEqual(lookStyle({ shape: "square" }), { shape: "square", aura: false });
+  assert.deepEqual(lookStyle({ shape: "squircle" }), { shape: "squircle", aura: false });
+  assert.deepEqual(lookStyle({ look: "pixel", shape: "square" }), { shape: "square", aura: false });
+});
+
+test("pixel maps file tools to lines and the new states to their scenes", () => {
+  assert.equal(present({ phase: "tool", kind: "file" }, { look: "pixel" }).scene, "lines");
+  assert.equal(present({ phase: "reasoning" }).scene, "fork");
+  assert.equal(present({ phase: "reasoning" }).text, "Reasoning");
+  assert.equal(present({ phase: "tool", kind: "memory" }).scene, "spiral");
+  assert.equal(present({ phase: "tool", kind: "memory" }).text, "Remembering");
 });
 
 test("an unknown look falls back to classic", () => {

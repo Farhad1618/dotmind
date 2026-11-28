@@ -1,6 +1,7 @@
 public let classicScenes: [SceneKey: SceneName] = [
     .idle: .breathe,
     .thinking: .comet,
+    .reasoning: .fork,
     .writing: .type,
     .waiting: .halo,
     .error: .cross,
@@ -14,6 +15,7 @@ public let classicScenes: [SceneKey: SceneName] = [
     .tool(.translate): .glyph,
     .tool(.deploy): .rocket,
     .tool(.debug): .bug,
+    .tool(.memory): .spiral,
     .tool(.generic): .circuit,
 ]
 
@@ -36,8 +38,9 @@ public let looks: [Look: LookDefinition] = [
             .tool(.debug): .bug,
             .tool(.code): .blocks,
             .tool(.search): .scan,
+            .tool(.file): .lines,
         ],
-        shape: .square,
+        shape: .squircle,
         aura: false
     ),
 ]

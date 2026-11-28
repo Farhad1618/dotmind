@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { SHAPES, type Shape } from "dotmind";
+import { SHAPES, SQUIRCLE_HANDLE, type Shape } from "dotmind";
 import { createDotLook, GLOW_LEVELS, glowLevel, heatOf, lookAt } from "../src/dotLook.ts";
 import { cellBox, createCellBox, matrixGeometry } from "../src/geometry.ts";
 import { auraLayerStyle, auraShadow, containerStyle, labelHeight, wellStyle } from "../src/layout.ts";
@@ -58,6 +58,7 @@ test("the pill matches the web defaults", () => {
   assert.equal(well.backgroundColor, "#050506");
   assert.ok(close(well.borderRadius as number, 6.72));
   assert.ok(close(wellStyle(28, DEFAULT_THEME, "square").borderRadius as number, 3.92));
+  assert.ok(close(wellStyle(28, DEFAULT_THEME, "squircle").borderRadius as number, 3.92));
   assert.equal(labelHeight(15), 18);
 });
 
@@ -83,6 +84,17 @@ test("square cells use the core shape geometry", () => {
   assert.equal(g.base, 0.2);
 });
 
+test("squircle cells use the core shape geometry", () => {
+  const g = matrixGeometry(28, "squircle");
+  assert.equal(g.shape, "squircle");
+  assert.equal(g.base, 0.2);
+  assert.equal(g.corner, 0.2237);
+  assert.equal(g.base, SHAPES.squircle.base);
+  assert.equal(g.corner, SHAPES.squircle.corner);
+  assert.ok(close(g.half * 2, g.step * 0.8));
+  assert.equal(SQUIRCLE_HANDLE, 0.988);
+});
+
 test("an unknown shape draws dots", () => {
   const g = matrixGeometry(28, "hexagon" as Shape);
   assert.equal(g.shape, "dot");
@@ -98,6 +110,8 @@ test("the aura glows in the scene colour around the pill or the bare well", () =
   assert.equal(auraShadow("bare", [10, 20, 30], resolveTheme({ auraNear: 0.3 })), "0px 0px 18px 2px rgba(10,20,30,0.3)");
   const pill = auraLayerStyle("pill", 28, "dot");
   assert.deepEqual([pill.position, pill.top, pill.left, pill.right, pill.bottom, pill.borderRadius], ["absolute", -1, -1, -1, -1, 999]);
+  const squircle = auraLayerStyle("bare", 28, "squircle");
+  assert.ok(close(squircle.borderRadius as number, 3.92));
   const bare = auraLayerStyle("bare", 28, "square");
   assert.deepEqual([bare.top, bare.left, bare.right, bare.bottom], [0, 0, 0, 0]);
   assert.ok(close(bare.borderRadius as number, 3.92));

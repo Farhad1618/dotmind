@@ -10,17 +10,21 @@ import 'scene.dart';
 const double blendSeconds = 0.35;
 
 final class _Layer {
-  _Layer(this.scene, this.color);
+  _Layer(this.scene, Rgb? override)
+    : color = override ?? sceneColor(scene),
+      drift = override == null ? sceneDrift(scene) : null;
 
   Scene scene;
   Rgb color;
+  Rgb? drift;
   double t = 0;
   double origin = 0;
   final PatternContext context = PatternContext();
 
-  void reset(Scene nextScene, Rgb nextColor, double nextOrigin) {
+  void reset(Scene nextScene, Rgb? override, double nextOrigin) {
     scene = nextScene;
-    color = nextColor;
+    color = override ?? sceneColor(nextScene);
+    drift = override == null ? sceneDrift(nextScene) : null;
     t = 0;
     origin = nextOrigin;
   }
@@ -28,8 +32,8 @@ final class _Layer {
 
 final class DotRenderer {
   DotRenderer([Scene scene = Scene.breathe, Rgb? color])
-    : _current = _Layer(scene, color ?? sceneColor(scene)),
-      _previous = _Layer(scene, color ?? sceneColor(scene));
+    : _current = _Layer(scene, color),
+      _previous = _Layer(scene, color);
 
   _Layer _current;
   _Layer _previous;
@@ -54,16 +58,16 @@ final class DotRenderer {
   bool get isBlending => _blending;
 
   void show(Scene scene, {Rgb? color, bool instant = false}) {
-    final next = color ?? sceneColor(scene);
     if (scene == _current.scene) {
-      _current.color = next;
+      _current.color = color ?? sceneColor(scene);
+      _current.drift = color == null ? sceneDrift(scene) : null;
       return;
     }
     final origin = _progressNow();
     final outgoing = _current;
     _current = _previous;
     _previous = outgoing;
-    _current.reset(scene, next, origin);
+    _current.reset(scene, color, origin);
     _blending = !instant;
     _blend = instant ? 1 : 0;
   }
@@ -122,17 +126,22 @@ final class DotRenderer {
     return target;
   }
 
-  Rgb color() => _blending ? _previous.color.mix(_current.color, _easedBlend()) : _current.color;
+  Rgb color() {
+    final to = _layerColor(_current);
+    return _blending ? _layerColor(_previous).mix(to, _easedBlend()) : to;
+  }
+
+  Rgb _layerColor(_Layer layer) => driftedColor(layer.color, layer.drift, layer.t);
 
   void writeColor(Float64List out) {
-    final to = _current.color;
+    final to = _layerColor(_current);
     if (!_blending) {
       out[0] = to.r;
       out[1] = to.g;
       out[2] = to.b;
       return;
     }
-    final from = _previous.color;
+    final from = _layerColor(_previous);
     final k = _easedBlend();
     out[0] = from.r + (to.r - from.r) * k;
     out[1] = from.g + (to.g - from.g) * k;

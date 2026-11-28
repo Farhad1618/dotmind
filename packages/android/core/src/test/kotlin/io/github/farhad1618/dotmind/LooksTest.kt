@@ -12,7 +12,7 @@ import kotlin.test.assertTrue
 class LooksTest {
     private val newScenes = listOf(
         Scene.NEURAL, Scene.MAGNIFIER, Scene.GLYPH, Scene.SORT, Scene.ROCKET, Scene.VERIFIED,
-        Scene.BUG, Scene.BLOCKS, Scene.SCAN,
+        Scene.BUG, Scene.BLOCKS, Scene.SCAN, Scene.FORK, Scene.SPIRAL, Scene.LINES,
     )
 
     private fun tool(kind: ToolKind) = Activity(Phase.TOOL, kind = kind)
@@ -112,7 +112,10 @@ class LooksTest {
         assertEquals(Scene.BUG, sceneFor(tool(ToolKind.DEBUG), Look.PIXEL))
         assertEquals(Scene.BLOCKS, sceneFor(tool(ToolKind.CODE), Look.PIXEL))
         assertEquals(Scene.SCAN, sceneFor(tool(ToolKind.SEARCH), Look.PIXEL))
+        assertEquals(Scene.LINES, sceneFor(tool(ToolKind.FILE), Look.PIXEL))
         assertEquals(Scene.COMET, sceneFor(Activity(Phase.THINKING), Look.PIXEL))
+        assertEquals(Scene.FORK, sceneFor(Activity(Phase.REASONING)))
+        assertEquals(Scene.SPIRAL, sceneFor(tool(ToolKind.MEMORY)))
     }
 
     @Test
@@ -129,7 +132,7 @@ class LooksTest {
                 sceneFor(activity, look)
             }
         }
-        assertEquals(DotShape.SQUARE, Look.PIXEL.definition.shape)
+        assertEquals(DotShape.SQUIRCLE, Look.PIXEL.definition.shape)
         assertEquals(DotShape.DOT, Look.ICONS.definition.shape)
         assertTrue(Look.ICONS.definition.aura)
         assertTrue(!Look.CLASSIC.definition.aura)
@@ -155,6 +158,10 @@ class LooksTest {
         assertEquals(0.22, DotShape.SQUARE.corner)
         assertEquals(0.2, DotShape.SQUARE.baseAlpha)
         assertEquals(0.14, DotShape.SQUARE.wellCorner)
+        assertEquals(0.8, DotShape.SQUIRCLE.size)
+        assertEquals(0.2237, DotShape.SQUIRCLE.corner)
+        assertEquals(0.2, DotShape.SQUIRCLE.baseAlpha)
+        assertEquals(DotShape.SQUIRCLE, DotShape.fromId("squircle"))
         assertEquals(DotShape.DOT, DotShape.fromId("hexagon"))
         val side = 56.0
         assertEquals(DotGeometry.radius(side), DotGeometry.half(side, DotShape.DOT), 1e-12)

@@ -18,6 +18,8 @@ public enum class Scene(public val id: String) {
     ORBIT("orbit"),
     SERPENT("serpent"),
     PULSE("pulse"),
+    FORK("fork"),
+    SPIRAL("spiral"),
     NEURAL("neural"),
     MAGNIFIER("magnifier"),
     GLYPH("glyph"),
@@ -26,7 +28,8 @@ public enum class Scene(public val id: String) {
     VERIFIED("verified"),
     BUG("bug"),
     BLOCKS("blocks"),
-    SCAN("scan");
+    SCAN("scan"),
+    LINES("lines");
 
     public companion object {
         public fun fromId(id: String): Scene = entries.first { it.id == id }

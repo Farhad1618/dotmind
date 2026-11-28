@@ -28,7 +28,7 @@ test("anthropic: thinking, server search, text, done", async () => {
   const tracker = new ActivityTracker();
   const seen = record(tracker);
   await followAnthropicStream(from(ANTHROPIC_TURN.map(([, e]) => e as AnthropicStreamEvent)), tracker);
-  assert.deepEqual(seen, ["idle", "thinking", "tool:web_search", "thinking", "tool:run_sql", "thinking", "writing", "done"]);
+  assert.deepEqual(seen, ["idle", "thinking", "reasoning", "tool:web_search", "thinking", "reasoning", "tool:run_sql", "thinking", "reasoning", "writing", "done"]);
 });
 
 test("anthropic: a client tool call leaves the tool showing", async () => {
@@ -75,7 +75,7 @@ test("openai responses: reasoning, web search, function call pending", async () 
     ]),
     tracker,
   );
-  assert.deepEqual(seen, ["idle", "thinking", "tool:web_search", "thinking", "writing", "tool:read_file"]);
+  assert.deepEqual(seen, ["idle", "thinking", "reasoning", "tool:web_search", "thinking", "writing", "tool:read_file"]);
   assert.equal(tracker.activity.kind, "file");
 });
 
@@ -92,14 +92,14 @@ test("openai chat completions: reasoning then tool calls", async () => {
     ]),
     tracker,
   );
-  assert.deepEqual(seen, ["idle", "thinking", "writing", "tool:search_docs"]);
+  assert.deepEqual(seen, ["idle", "thinking", "reasoning", "writing", "tool:search_docs"]);
 });
 
 test("ai sdk: derives activity from messages and status", () => {
   const user = { role: "user", parts: [{ type: "text", text: "hi" }] };
   assert.equal(aiSdkActivity([user], "submitted").phase, "thinking");
   const reasoning = { role: "assistant", parts: [{ type: "step-start" }, { type: "reasoning", text: "x", state: "streaming" }] };
-  assert.equal(aiSdkActivity([user, reasoning], "streaming").phase, "thinking");
+  assert.equal(aiSdkActivity([user, reasoning], "streaming").phase, "reasoning");
   const toolCall = {
     role: "assistant",
     parts: [{ type: "reasoning", text: "x" }, { type: "tool-searchDocs", state: "input-streaming", input: { q: "a" } }],

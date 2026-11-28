@@ -4,7 +4,17 @@ import type { DotMindTheme } from "./theme.ts";
 
 export type Variant = "pill" | "bare";
 
+export const DEFAULT_VARIANT: Variant = "bare";
+
+export function bareInk(scheme: "light" | "dark" | null | undefined): { ink: string; peak: string } {
+  return scheme === "dark" ? { ink: "rgba(255,255,255,0.6)", peak: "#ffffff" } : { ink: "rgba(0,0,0,0.6)", peak: "#000000" };
+}
+
 const PILL_SHADOW = "0px 10px 30px -14px rgba(0,0,0,0.8), inset 0px 1px 0px rgba(255,255,255,0.04)";
+
+export function shimmerGlow(variant: Variant, peak: string, glow: RGB): string {
+  return variant === "bare" ? peak : `rgb(${glow[0]},${glow[1]},${glow[2]})`;
+}
 
 export function containerStyle(variant: Variant, theme: DotMindTheme, fontSize: number): ViewStyle {
   const row: ViewStyle = { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: fontSize * 0.6, maxWidth: "100%" };
@@ -24,12 +34,12 @@ export function containerStyle(variant: Variant, theme: DotMindTheme, fontSize: 
   };
 }
 
-export const WELL_CORNER: Record<Shape, number> = { dot: 0.24, square: 0.14 };
+export const WELL_CORNER: Record<Shape, number> = { dot: 0.24, square: 0.14, squircle: 0.14 };
 
 export const PILL_EDGE = 1;
 
 export function wellRadius(size: number, shape: Shape): number {
-  return size * (shape === "square" ? WELL_CORNER.square : WELL_CORNER.dot);
+  return size * WELL_CORNER[shape];
 }
 
 export function wellStyle(size: number, theme: DotMindTheme, shape: Shape = "dot"): ViewStyle {

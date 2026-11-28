@@ -1,3 +1,13 @@
+## 0.3.0
+
+- `bare` is the default variant. Pass `variant: DotMindVariant.pill` for the old look.
+- New phase `Phase.reasoning`, labelled Reasoning and shown with the new `fork` scene, and a new `AgentEvent.reasoning`. The stream adapters emit it for reasoning blocks and deltas; `thinking` now means waiting on the model.
+- New tool kind `memory`, labelled Remembering and shown with the new `spiral` scene. Its rule runs first.
+- New `lines` scene for file tools in the pixel look.
+- The `bug` scene is rewritten: a sparkle, a scan row and a row-shift glitch over the sprite. It drifts between blue and green on a 5 s clock; a `palette` entry for it turns the drift off.
+- New `CellShape.squircle`, the pixel look's default shape.
+- In bare the well is not painted, and the label's default ink and peak follow `DefaultTextStyle`.
+
 ## 0.2.0
 
 - New tool kinds `translate`, `deploy` and `debug`, labelled Translating, Deploying and Debugging. Their rules run after the existing ones, so every tool name keeps the kind it had.

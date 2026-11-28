@@ -16,7 +16,7 @@ final class ChatCompletionsTranslator {
     final choice = choices.isEmpty ? null : jsonMap(choices.first);
     final delta = jsonMap(choice?['delta']);
     final reasoning = _reasoning(delta);
-    if (isFilled(reasoning)) out.add(ThinkingEvent(chars: reasoning!.length));
+    if (isFilled(reasoning)) out.add(ReasoningEvent(chars: reasoning!.length));
     for (final entry in jsonList(delta?['tool_calls'])) {
       final call = jsonMap(entry);
       final function = jsonMap(call?['function']);

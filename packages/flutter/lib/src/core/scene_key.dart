@@ -5,6 +5,7 @@ import 'tool_kind.dart';
 enum SceneKey {
   idle('idle'),
   thinking('thinking'),
+  reasoning('reasoning'),
   writing('writing'),
   waiting('waiting'),
   error('error'),
@@ -18,6 +19,7 @@ enum SceneKey {
   toolTranslate('tool:translate'),
   toolDeploy('tool:deploy'),
   toolDebug('tool:debug'),
+  toolMemory('tool:memory'),
   toolGeneric('tool:generic');
 
   const SceneKey(this.id);
@@ -27,6 +29,7 @@ enum SceneKey {
   static SceneKey of(Activity activity) => switch (activity.phase) {
     Phase.idle => idle,
     Phase.thinking => thinking,
+    Phase.reasoning => reasoning,
     Phase.tool => forTool(activity.kind ?? ToolKind.generic),
     Phase.writing => writing,
     Phase.waiting => waiting,
@@ -44,6 +47,7 @@ enum SceneKey {
     ToolKind.translate => toolTranslate,
     ToolKind.deploy => toolDeploy,
     ToolKind.debug => toolDebug,
+    ToolKind.memory => toolMemory,
     ToolKind.generic => toolGeneric,
   };
 

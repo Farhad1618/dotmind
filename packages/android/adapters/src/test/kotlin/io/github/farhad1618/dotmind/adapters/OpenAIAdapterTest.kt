@@ -40,7 +40,7 @@ class OpenAIAdapterTest {
             ).asOpenAIResponsesEvents(),
             tracker,
         )
-        assertEquals(listOf("idle", "thinking", "tool:web_search", "thinking", "writing", "tool:read_file"), seen)
+        assertEquals(listOf("idle", "thinking", "reasoning", "tool:web_search", "thinking", "writing", "tool:read_file"), seen)
         assertEquals(ToolKind.FILE, tracker.current.kind)
     }
 
@@ -80,7 +80,7 @@ class OpenAIAdapterTest {
             ).asChatCompletionChunks(),
             tracker,
         )
-        assertEquals(listOf("idle", "thinking", "writing", "tool:search_docs"), seen)
+        assertEquals(listOf("idle", "thinking", "reasoning", "writing", "tool:search_docs"), seen)
     }
 
     @Test

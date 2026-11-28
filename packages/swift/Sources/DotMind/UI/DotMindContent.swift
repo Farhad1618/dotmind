@@ -8,18 +8,23 @@ struct DotMindContent: View {
     @State private var visible = false
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.dotMindTheme) private var theme
+    @Environment(\.dotMindTheme) private var environmentTheme
 
     var body: some View {
+        let theme = environmentTheme.resolved(for: configuration.variant)
         let still = configuration.reducedMotion ?? systemReduceMotion
         let paused = still || !visible || scenePhase == .background
         let scene = configuration.scene(for: activity)
         let color = configuration.color(for: scene)
+        let palette = configuration.palette(for: scene)
         let text = configuration.visibleText(for: activity)
         let spoken = configuration.spokenText(for: activity)
         let shape = configuration.resolvedShape
         let aura = configuration.showsAura
-        let shimmer = ShimmerLabel.gradient(theme: theme, glow: Color(color.glow))
+        let shimmer = ShimmerLabel.gradient(
+            theme: theme,
+            glow: ShimmerLabel.glow(for: configuration.variant, theme: theme, scene: Color(color.glow))
+        )
 
         TimelineView(.animation(minimumInterval: nil, paused: paused)) { timeline in
             HStack(spacing: theme.fontSize * 0.6) {
@@ -29,6 +34,7 @@ struct DotMindContent: View {
                         activity: activity,
                         scene: scene,
                         color: color,
+                        palette: palette,
                         shape: shape,
                         date: timeline.date,
                         still: still,
@@ -41,7 +47,7 @@ struct DotMindContent: View {
                 if !text.isEmpty {
                     ShimmerLabel(
                         text: text,
-                        position: shimmerPosition(at: timeline.date, still: still),
+                        position: shimmerPosition(at: timeline.date, still: still, period: theme.shimmerPeriod),
                         gradient: shimmer,
                         font: theme.font
                     )
@@ -64,13 +70,13 @@ struct DotMindContent: View {
         .onDisappear { visible = false }
     }
 
-    private func shimmerPosition(at date: Date, still: Bool) -> Double {
+    private func shimmerPosition(at date: Date, still: Bool, period shimmerPeriod: Double) -> Double {
         switch activity.phase {
         case .idle, .done, .error: return 1
         default: break
         }
         if still { return 0.5 }
-        let period = max(0.1, theme.shimmerPeriod)
+        let period = max(0.1, shimmerPeriod)
         let cycle = date.timeIntervalSinceReferenceDate / period
         return 1.3 - 1.6 * (cycle - floor(cycle))
     }

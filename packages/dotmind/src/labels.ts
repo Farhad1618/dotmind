@@ -6,6 +6,7 @@ export type LabelMap = Record<Exclude<Phase, "tool">, string> & Record<`tool:${T
 export const DEFAULT_LABELS: LabelMap = {
   idle: "Ready",
   thinking: "Thinking",
+  reasoning: "Reasoning",
   writing: "Writing",
   waiting: "Waiting for you",
   error: "Something went wrong",
@@ -19,6 +20,7 @@ export const DEFAULT_LABELS: LabelMap = {
   "tool:translate": "Translating",
   "tool:deploy": "Deploying",
   "tool:debug": "Debugging",
+  "tool:memory": "Remembering",
   "tool:generic": "Using a tool",
 };
 

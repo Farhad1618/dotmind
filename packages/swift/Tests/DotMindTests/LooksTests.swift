@@ -3,7 +3,7 @@ import XCTest
 
 final class LooksTests: XCTestCase {
     private let iconScenes: [SceneName] = [.neural, .magnifier, .glyph, .sort, .rocket, .verified]
-    private let pixelScenes: [SceneName] = [.bug, .blocks, .scan]
+    private let pixelScenes: [SceneName] = [.bug, .blocks, .scan, .lines]
 
     func testNewToolNamesClassifyAsTranslateDeployAndDebug() {
         let cases: [String: ToolKind] = [
@@ -19,6 +19,18 @@ final class LooksTests: XCTestCase {
             "set_breakpoint": .debug,
             "inspect_element": .debug,
             "read_stacktrace": .file,
+        ]
+        for (name, kind) in cases { XCTAssertEqual(classifyTool(name), kind, name) }
+    }
+
+    func testMemoryToolsClassifyFirst() {
+        let cases: [String: ToolKind] = [
+            "save_memory": .memory,
+            "recall": .memory,
+            "mem0_search": .memory,
+            "search_memories": .memory,
+            "memorise": .memory,
+            "web_search": .search,
         ]
         for (name, kind) in cases { XCTAssertEqual(classifyTool(name), kind, name) }
     }
@@ -95,7 +107,7 @@ final class LooksTests: XCTestCase {
         XCTAssertFalse(Look.classic.definition.aura)
         XCTAssertEqual(Look.icons.definition.shape, .dot)
         XCTAssertTrue(Look.icons.definition.aura)
-        XCTAssertEqual(Look.pixel.definition.shape, .square)
+        XCTAssertEqual(Look.pixel.definition.shape, .squircle)
         XCTAssertFalse(Look.pixel.definition.aura)
     }
 
@@ -107,6 +119,10 @@ final class LooksTests: XCTestCase {
         XCTAssertEqual(DotShape.square.geometry.corner, 0.22)
         XCTAssertEqual(DotShape.square.geometry.base, 0.2)
         XCTAssertEqual(DotShape.square.geometry.well, 0.14)
+        XCTAssertEqual(DotShape.squircle.geometry.size, 0.8)
+        XCTAssertEqual(DotShape.squircle.geometry.corner, 0.2237)
+        XCTAssertEqual(DotShape.squircle.geometry.base, 0.2)
+        XCTAssertEqual(DotShape.squircle.geometry.well, 0.14)
     }
 
     func testLineWalksEveryCellBetweenTwoPoints() {

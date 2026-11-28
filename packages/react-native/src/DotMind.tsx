@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { useWindowDimensions, View } from "react-native";
+import { useColorScheme, useWindowDimensions, View } from "react-native";
 import { Aura } from "./Aura.tsx";
 import { DotMatrix } from "./DotMatrix.tsx";
 import { DotMindController } from "./controller.ts";
-import { containerStyle, wellFrameStyle } from "./layout.ts";
+import { containerStyle, DEFAULT_VARIANT, shimmerGlow, wellFrameStyle } from "./layout.ts";
 import { lookStyle } from "./lookStyle.ts";
 import { MatrixDriver } from "./matrixDriver.ts";
 import { ShimmerLabel } from "./ShimmerLabel.tsx";
 import { shimmerMode } from "./shimmer.ts";
-import { resolveTheme } from "./theme.ts";
+import { bareTheme, resolveTheme } from "./theme.ts";
 import type { DotMindProps } from "./types.ts";
 import { useAnnouncement } from "./useAnnouncement.ts";
 import { useSystemReducedMotion } from "./useSystemReducedMotion.ts";
@@ -16,7 +16,7 @@ import { useSystemReducedMotion } from "./useSystemReducedMotion.ts";
 export function DotMind({
   activity,
   tracker,
-  variant = "pill",
+  variant = DEFAULT_VARIANT,
   size = 28,
   label,
   labels,
@@ -46,7 +46,11 @@ export function DotMind({
   const presentation = useSyncExternalStore(controller.subscribe, controller.snapshot);
   const optionsKey = JSON.stringify({ label, labels, palette, scene, look, scenes });
   const themeKey = JSON.stringify(theme ?? null);
-  const resolved = useMemo(() => resolveTheme(theme), [themeKey]);
+  const scheme = useColorScheme();
+  const resolved = useMemo(
+    () => (variant === "bare" ? bareTheme(theme, scheme) : resolveTheme(theme)),
+    [themeKey, variant, scheme],
+  );
   const styled = useMemo(() => lookStyle({ look, shape, aura }), [look, shape, aura]);
   const { fontScale } = useWindowDimensions();
   const fontSize = resolved.fontSize * fontScale;
@@ -101,7 +105,7 @@ export function DotMind({
         <ShimmerLabel
           text={presentation.text}
           mode={shimmerMode(presentation.busy, still || paused)}
-          glow={presentation.glow}
+          glow={shimmerGlow(variant, resolved.peak, presentation.glow)}
           theme={resolved}
           fontSize={fontSize}
         />

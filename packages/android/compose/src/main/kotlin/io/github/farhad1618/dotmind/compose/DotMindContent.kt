@@ -83,11 +83,14 @@ internal fun DotMindContent(
                 style = textStyle,
                 ink = colors.ink,
                 peak = colors.peak,
-                glow = host.glow.toColor(),
+                glow = shimmerGlow(variant, colors, host.glow.toColor()),
                 position = { shimmerPosition(animated, host.still, seconds) { host.shimmerClock } },
             )
         }
     }
 }
+
+internal fun shimmerGlow(variant: DotMindVariant, colors: DotMindColors, scene: Color): Color =
+    if (variant == DotMindVariant.Bare) colors.peak else scene
 
 private fun Rgb.toColor(): Color = Color(red = (red / 255).toFloat(), green = (green / 255).toFloat(), blue = (blue / 255).toFloat())

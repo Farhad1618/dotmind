@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import '../rgb.dart';
 import '../scene.dart';
 import 'ambient_patterns.dart' as ambient;
+import 'grid.dart' show tau;
 import 'icon_patterns.dart' as icon;
 import 'pattern.dart';
 import 'pixel_patterns.dart' as pixel;
@@ -25,6 +28,8 @@ Pattern patternFor(Scene scene) => switch (scene) {
   Scene.orbit => ambient.orbit,
   Scene.serpent => ambient.serpent,
   Scene.pulse => ambient.pulse,
+  Scene.fork => ambient.fork,
+  Scene.spiral => ambient.spiral,
   Scene.neural => icon.neural,
   Scene.magnifier => icon.magnifier,
   Scene.glyph => icon.glyph,
@@ -34,6 +39,7 @@ Pattern patternFor(Scene scene) => switch (scene) {
   Scene.bug => pixel.bug,
   Scene.blocks => pixel.blocks,
   Scene.scan => pixel.scan,
+  Scene.lines => pixel.lines,
 };
 
 const Map<Scene, Rgb> sceneColors = {
@@ -54,6 +60,8 @@ const Map<Scene, Rgb> sceneColors = {
   Scene.orbit: Rgb(61, 123, 255),
   Scene.serpent: Rgb(154, 107, 255),
   Scene.pulse: Rgb(255, 122, 26),
+  Scene.fork: Rgb(168, 120, 255),
+  Scene.spiral: Rgb(236, 84, 200),
   Scene.neural: Rgb(150, 104, 255),
   Scene.magnifier: Rgb(64, 196, 236),
   Scene.glyph: Rgb(255, 214, 64),
@@ -63,6 +71,17 @@ const Map<Scene, Rgb> sceneColors = {
   Scene.bug: Rgb(72, 164, 255),
   Scene.blocks: Rgb(255, 150, 40),
   Scene.scan: Rgb(255, 82, 72),
+  Scene.lines: Rgb(64, 112, 255),
 };
 
+const Map<Scene, Rgb> sceneDrifts = {Scene.bug: Rgb(70, 220, 130)};
+
+const double sceneDriftSeconds = 5;
+
 Rgb sceneColor(Scene scene) => sceneColors[scene]!;
+
+Rgb? sceneDrift(Scene scene) => sceneDrifts[scene];
+
+double driftAmount(double t) => 0.5 - 0.5 * math.cos(t * tau / sceneDriftSeconds);
+
+Rgb driftedColor(Rgb color, Rgb? drift, double t) => drift == null ? color : color.mix(drift, driftAmount(t));

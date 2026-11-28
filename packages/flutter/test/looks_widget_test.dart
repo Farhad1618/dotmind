@@ -30,6 +30,7 @@ Color auraOf(WidgetTester tester) => auraShadows(tester).first.color;
 final class RecordingCanvas implements Canvas {
   int circles = 0;
   int roundedRects = 0;
+  int paths = 0;
   final List<Color> colors = [];
 
   @override
@@ -45,11 +46,17 @@ final class RecordingCanvas implements Canvas {
   }
 
   @override
+  void drawPath(Path path, Paint paint) {
+    paths++;
+    colors.add(paint.color);
+  }
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => null;
 }
 
 void main() {
-  testWidgets('a look picks the scene and the pixel look draws squares', (tester) async {
+  testWidgets('a look picks the scene and the pixel look draws squircles', (tester) async {
     await tester.pumpWidget(
       host(
         const DotMind(
@@ -60,7 +67,7 @@ void main() {
     );
     final matrix = matrixOf(tester);
     expect(matrix.controller.renderer.scene, Scene.bug);
-    expect(matrix.shape, CellShape.square);
+    expect(matrix.shape, CellShape.squircle);
     await tester.pumpWidget(host(const DotMind(activity: Activity(Phase.thinking), look: Look.icons)));
     expect(matrixOf(tester).controller.renderer.scene, Scene.neural);
     expect(matrixOf(tester).shape, CellShape.dot);
@@ -104,10 +111,19 @@ void main() {
   });
 
   testWidgets('the aura is on for icons, off for classic, and the option wins', (tester) async {
-    await tester.pumpWidget(host(const DotMind(activity: Activity(Phase.thinking), reducedMotion: true)));
+    await tester.pumpWidget(
+      host(const DotMind(activity: Activity(Phase.thinking), variant: DotMindVariant.pill, reducedMotion: true)),
+    );
     expect(auraShadows(tester), isEmpty);
     await tester.pumpWidget(
-      host(const DotMind(activity: Activity(Phase.thinking), look: Look.icons, reducedMotion: true)),
+      host(
+        const DotMind(
+          activity: Activity(Phase.thinking),
+          variant: DotMindVariant.pill,
+          look: Look.icons,
+          reducedMotion: true,
+        ),
+      ),
     );
     final shadows = auraShadows(tester);
     expect(shadows, hasLength(2));
@@ -115,10 +131,27 @@ void main() {
     expect(shadows[0].color, const Color.fromARGB(255, 150, 104, 255).withValues(alpha: 0.55));
     expect(shadows[1].color, const Color.fromARGB(255, 150, 104, 255).withValues(alpha: 0.2));
     await tester.pumpWidget(
-      host(const DotMind(activity: Activity(Phase.thinking), look: Look.icons, aura: false, reducedMotion: true)),
+      host(
+        const DotMind(
+          activity: Activity(Phase.thinking),
+          variant: DotMindVariant.pill,
+          look: Look.icons,
+          aura: false,
+          reducedMotion: true,
+        ),
+      ),
     );
     expect(auraShadows(tester), isEmpty);
-    await tester.pumpWidget(host(const DotMind(activity: Activity(Phase.thinking), aura: true, reducedMotion: true)));
+    await tester.pumpWidget(
+      host(
+        const DotMind(
+          activity: Activity(Phase.thinking),
+          variant: DotMindVariant.pill,
+          aura: true,
+          reducedMotion: true,
+        ),
+      ),
+    );
     expect(auraShadows(tester), hasLength(2));
     expect(tester.binding.hasScheduledFrame, isFalse);
   });
@@ -148,20 +181,18 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  test('the painter draws dots as circles and squares as rounded rectangles', () {
+  test('the painter draws dots as circles, squares as rounded rectangles and squircles as curves', () {
     for (final shape in CellShape.values) {
       final controller = DotMatrixController(Scene.verified);
       controller.renderer.step(1);
       final canvas = RecordingCanvas();
       DotMatrixPainter(controller, shape: shape).paint(canvas, const Size.square(56));
-      final drawn = canvas.circles + canvas.roundedRects;
+      final drawn = canvas.circles + canvas.roundedRects + canvas.paths;
       expect(drawn, greaterThan(cellCount), reason: '${shape.name} draws lit cells');
       expect(canvas.colors.first.a, closeTo(shape.base, 0.5 / 255), reason: shape.name);
-      if (shape == CellShape.dot) {
-        expect(canvas.roundedRects, 0);
-      } else {
-        expect(canvas.circles, 0);
-      }
+      expect(canvas.circles > 0, shape == CellShape.dot, reason: shape.name);
+      expect(canvas.roundedRects > 0, shape == CellShape.square, reason: shape.name);
+      expect(canvas.paths > 0, shape == CellShape.squircle, reason: shape.name);
       controller.dispose();
     }
   });

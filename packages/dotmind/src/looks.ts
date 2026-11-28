@@ -9,6 +9,7 @@ export interface LookDefinition {
 export const CLASSIC_SCENES: Record<SceneKey, SceneName> = {
   idle: "breathe",
   thinking: "comet",
+  reasoning: "fork",
   writing: "type",
   waiting: "halo",
   error: "cross",
@@ -22,6 +23,7 @@ export const CLASSIC_SCENES: Record<SceneKey, SceneName> = {
   "tool:translate": "glyph",
   "tool:deploy": "rocket",
   "tool:debug": "bug",
+  "tool:memory": "spiral",
   "tool:generic": "circuit",
 };
 
@@ -44,8 +46,9 @@ export const LOOKS: Record<Look, LookDefinition> = {
       "tool:debug": "bug",
       "tool:code": "blocks",
       "tool:search": "scan",
+      "tool:file": "lines",
     },
-    shape: "square",
+    shape: "squircle",
     aura: false,
   },
 };

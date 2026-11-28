@@ -34,6 +34,7 @@ struct GalleryItem: Identifiable {
 
     static let states: [GalleryItem] = [
         .state(.thinking),
+        .state(.reasoning),
         .state(.tool, tool: "web_search"),
         .state(.tool, tool: "web_fetch"),
         .state(.tool, tool: "bash"),
@@ -43,6 +44,7 @@ struct GalleryItem: Identifiable {
         .state(.tool, tool: "translate_text"),
         .state(.tool, tool: "deploy_service"),
         .state(.tool, tool: "set_breakpoint"),
+        .state(.tool, tool: "save_memory"),
         .state(.tool, tool: "get_weather"),
         .state(.writing),
         .state(.waiting, tool: "deploy_config"),
@@ -63,6 +65,7 @@ struct GalleryItem: Identifiable {
         .styled(.pixel, .using("set_breakpoint")),
         .styled(.pixel, .using("bash"), label: "Running code"),
         .styled(.pixel, .using("web_search"), label: "Searching"),
+        .styled(.pixel, .using("read_file")),
     ]
 
     static let scenes: [GalleryItem] = [

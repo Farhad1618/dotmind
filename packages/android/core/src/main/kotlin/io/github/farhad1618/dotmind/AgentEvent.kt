@@ -5,6 +5,8 @@ public sealed interface AgentEvent {
 
     public data class Thinking(val chars: Int = 0) : AgentEvent
 
+    public data class Reasoning(val chars: Int = 0) : AgentEvent
+
     public data class Tool(val name: String, val id: String? = null) : AgentEvent
 
     public data class ToolInput(val chars: Int = 0) : AgentEvent

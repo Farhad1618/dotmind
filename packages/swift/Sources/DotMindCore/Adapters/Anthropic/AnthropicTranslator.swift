@@ -29,7 +29,7 @@ public struct AnthropicTranslator: EventTranslator {
     }
 
     private static func blockStarted(_ block: AnthropicStreamEvent.ContentBlock) -> [AgentEvent] {
-        if block.type == "thinking" || block.type == "redacted_thinking" { return [.thinking()] }
+        if block.type == "thinking" || block.type == "redacted_thinking" { return [.reasoning()] }
         if block.type == "text" { return [.text(chars: 0)] }
         if toolCallBlocks.contains(block.type), let name = block.name.nonEmpty {
             return [.tool(name: name, id: block.id)]
@@ -42,7 +42,7 @@ public struct AnthropicTranslator: EventTranslator {
 
     private static func deltaReceived(_ delta: AnthropicStreamEvent.Delta) -> [AgentEvent] {
         switch delta.type {
-        case "thinking_delta": [.thinking(chars: delta.thinking.jsLength)]
+        case "thinking_delta": [.reasoning(chars: delta.thinking.jsLength)]
         case "text_delta": [.text(chars: delta.text.jsLength)]
         case "input_json_delta": [.toolInput(chars: delta.partialJson.jsLength)]
         default: []

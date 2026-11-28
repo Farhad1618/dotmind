@@ -21,7 +21,7 @@ const SEAM = 8;
 const SANS = "Geist, ui-sans-serif, system-ui, sans-serif";
 const MONO = "'Geist Mono', ui-monospace, Menlo, monospace";
 const BG = "#0e0e10";
-const INK = [138, 138, 146];
+const INK = [158, 158, 162];
 const SHIMMER = 2.4;
 
 const activity = (phase, tool) => (tool ? { phase, tool, kind: classifyTool(tool) } : { phase });
@@ -41,15 +41,6 @@ const STATES = [
   activity("done"),
 ];
 
-const TURN = [
-  [activity("thinking"), "thinking_delta"],
-  [activity("tool", "web_search"), "server_tool_use · web_search"],
-  [activity("tool", "read_file"), "tool_use · read_file"],
-  [activity("tool", "bash"), "tool_use · bash"],
-  [activity("writing"), "text_delta"],
-  [activity("done"), "message_stop"],
-];
-
 const EIGHT = ["ember", "orbit", "prism", "serpent", "circuit", "pulse", "comet", "halo"];
 
 const ICONS = [["neural", "Thinking"], ["magnifier", "Searching"], ["glyph", "Translating"], ["sort", "Sorting"], ["rocket", "Deploying"], ["verified", "Done"]];
@@ -65,10 +56,10 @@ function makeCell(spec) {
 
 function cellWidth(cell, captionSize) {
   ctx.font = `500 ${cell.F}px ${SANS}`;
-  const pill = 1.15 * cell.F + 0.35 * cell.F + cell.S + 0.6 * cell.F + ctx.measureText(labelFor(cell.activity)).width;
+  const row = cell.S + 0.6 * cell.F + ctx.measureText(labelFor(cell.activity)).width;
   ctx.font = `400 ${captionSize}px ${MONO}`;
-  const cap = cell.caption ? cell.F * 0.45 + ctx.measureText(cell.caption).width : 0;
-  return Math.max(pill, cap);
+  const cap = cell.caption ? ctx.measureText(cell.caption).width : 0;
+  return Math.max(row, cap);
 }
 
 function grid(cells, cols, W, captionSize) {
@@ -87,36 +78,6 @@ function grid(cells, cols, W, captionSize) {
 }
 
 const COMPOSITIONS = {
-  hero() {
-    const W = 1600, H = 520, S = 132, F = 58;
-    const cell = makeCell({ activity: TURN[0][0], x: 0, y: 150, S, F, center: true });
-    const seg = SHIMMER;
-    return {
-      W, H, duration: seg * TURN.length, cells: [cell],
-      tick(t) {
-        const i = Math.min(TURN.length - 1, Math.floor(t / seg + 1e-9));
-        if (cell.step !== i) {
-          cell.step = i;
-          cell.activity = TURN[i][0];
-          const scene = sceneFor(cell.activity);
-          cell.renderer.show(scene, SCENE_COLORS[scene], false);
-          cell.caption = TURN[i][1];
-        }
-      },
-      overlay(ctx, t) {
-        const dots = TURN.length;
-        const gap = 34, r = 6;
-        const x0 = W / 2 - ((dots - 1) * gap) / 2;
-        for (let k = 0; k < dots; k++) {
-          ctx.beginPath();
-          ctx.arc(x0 + k * gap, 440, r, 0, Math.PI * 2);
-          ctx.fillStyle = k === cell.step ? "#d8d8de" : "#2c2c31";
-          ctx.fill();
-        }
-      },
-      captionY: 372, captionSize: 26,
-    };
-  },
   states() {
     const cells = STATES.map((a, i) => makeCell({ activity: a, S: 60, F: 30, caption: caption(a), phase: i * 0.2 }));
     return grid(cells, 3, 1600, 20);
@@ -178,39 +139,23 @@ function drawCell(cell, t, comp) {
   const label = labelFor(cell.activity);
   ctx.font = `500 ${F}px ${SANS}`;
   const tw = ctx.measureText(label).width;
-  const padL = 0.35 * F, gap = 0.6 * F, padR = 1.15 * F;
+  const gap = 0.6 * F;
   const h = S + 0.7 * F;
-  const w = padL + S + gap + tw + padR;
+  const w = S + gap + tw;
   const x = cell.center ? (comp.W - w) / 2 : cell.x;
   const y = cell.y;
+  const wx = x, wy = y + (h - S) / 2;
 
   if (cell.aura) {
     const [ar, ag, ab] = cell.renderer.color(cell.rgb);
     ctx.save();
     ctx.shadowColor = `rgba(${ar | 0},${ag | 0},${ab | 0},0.55)`;
-    ctx.shadowBlur = 46;
-    roundRect(ctx, x, y, w, h, h / 2);
-    ctx.fillStyle = "#0a0a0b";
+    ctx.shadowBlur = 36;
+    roundRect(ctx, wx, wy, S, S, S * (cell.shape === "square" ? 0.14 : 0.24));
+    ctx.fillStyle = BG;
     ctx.fill();
     ctx.restore();
   }
-  ctx.save();
-  ctx.shadowColor = "rgba(0,0,0,0.7)";
-  ctx.shadowBlur = 30;
-  ctx.shadowOffsetY = 10;
-  roundRect(ctx, x, y, w, h, h / 2);
-  ctx.fillStyle = "#0a0a0b";
-  ctx.fill();
-  ctx.restore();
-  roundRect(ctx, x + 1, y + 1, w - 2, h - 2, h / 2 - 1);
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = "#26262a";
-  ctx.stroke();
-
-  const wx = x + padL, wy = y + (h - S) / 2;
-  roundRect(ctx, wx, wy, S, S, S * (cell.shape === "square" ? 0.14 : 0.24));
-  ctx.fillStyle = "#050506";
-  ctx.fill();
   if (well.width !== S) {
     well.width = S;
     well.height = S;
@@ -238,7 +183,7 @@ function drawCell(cell, t, comp) {
       ctx.textAlign = "left";
     } else {
       ctx.fillStyle = "#5c5c64";
-      ctx.fillText(cap, x + F * 0.45, y + h + comp.captionSize + 14);
+      ctx.fillText(cap, x, y + h + comp.captionSize + 14);
     }
   }
 }
@@ -301,7 +246,7 @@ async function render(name) {
 
 await document.fonts.load(`500 32px Geist`);
 await document.fonts.load(`400 20px "Geist Mono"`);
-const names = (new URL(location.href).searchParams.get("only") ?? "hero,states,eight,looks").split(",");
+const names = (new URL(location.href).searchParams.get("only") ?? "states,eight,looks").split(",");
 for (const name of names) await render(name);
 document.title = "rendered";
 </script>

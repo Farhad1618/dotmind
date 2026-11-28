@@ -25,6 +25,13 @@ final class TrackerTests: XCTestCase {
         XCTAssertEqual(tracker.activity.progress, 200)
     }
 
+    func testReasoningMovesToItsOwnPhaseAndCountsProgress() {
+        let tracker = ActivityTracker()
+        tracker.push(contentsOf: [.start, .reasoning(chars: 30), .reasoning()])
+        XCTAssertEqual(tracker.activity.phase, .reasoning)
+        XCTAssertEqual(tracker.activity.progress, 30)
+    }
+
     func testATurnThatStopsToRunAClientToolStaysOnThatTool() {
         let tracker = ActivityTracker()
         tracker.push(contentsOf: [.start, .tool(name: "run_sql", id: "x"), .finish(pendingTools: true)])

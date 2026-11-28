@@ -43,7 +43,7 @@ class DotMind extends StatefulWidget {
     super.key,
     this.activity = Activity.idle,
     this.tracker,
-    this.variant = DotMindVariant.pill,
+    this.variant = DotMindVariant.bare,
     this.size = 28,
     this.label,
     this.showLabel = true,
@@ -61,7 +61,7 @@ class DotMind extends StatefulWidget {
   DotMind.phase(
     Phase phase, {
     Key? key,
-    DotMindVariant variant = DotMindVariant.pill,
+    DotMindVariant variant = DotMindVariant.bare,
     double size = 28,
     String? label,
     bool showLabel = true,
@@ -162,9 +162,10 @@ class _DotMindState extends State<DotMind> {
   _Presentation _apply() {
     final activity = _activity;
     final scene = widget.scene ?? sceneFor(activity, look: widget.look, overrides: widget.scenes);
-    final color = widget.palette[scene] ?? sceneColor(scene);
+    final override = widget.palette[scene];
+    final color = override ?? sceneColor(scene);
     _matrix.still = _still;
-    _matrix.present(scene, color, activity.progress);
+    _matrix.present(scene, override, activity.progress);
     final announcement = widget.label ?? labelFor(activity, widget.labels);
     final presentation = (
       phase: activity.phase,
@@ -185,13 +186,13 @@ class _DotMindState extends State<DotMind> {
   @override
   Widget build(BuildContext context) {
     final p = _presentation ?? _apply();
-    final style = widget.style;
+    final bare = widget.variant == DotMindVariant.bare;
+    final style = bare ? widget.style.resolveBare(_hostColor(context)) : widget.style;
     final look = lookDefinition(widget.look);
     final shape = widget.shape ?? look.shape;
     final aura = auraColor(p.color, on: widget.aura ?? look.aura);
     final em = style.fontSize;
     final hasLabel = p.text.isNotEmpty;
-    final bare = widget.variant == DotMindVariant.bare;
     final matrix = DotMatrix(controller: _matrix, size: widget.size, well: style.well, shape: shape, still: _still);
     final label = hasLabel
         ? ShimmerLabel(
@@ -199,7 +200,7 @@ class _DotMindState extends State<DotMind> {
             style: style.textStyle,
             ink: style.ink,
             peak: style.peak,
-            glow: _glowFor(p.color),
+            glow: bare ? style.peak : _glowFor(p.color),
             period: style.shimmerPeriod,
             driver: _matrix,
             mode: _shimmerMode(p.phase),
@@ -233,6 +234,13 @@ class _DotMindState extends State<DotMind> {
       label: p.announcement,
       child: ExcludeSemantics(child: body),
     );
+  }
+
+  Color _hostColor(BuildContext context) {
+    final inherited = DefaultTextStyle.of(context).style.color;
+    if (inherited != null) return inherited;
+    final dark = MediaQuery.maybePlatformBrightnessOf(context) == Brightness.dark;
+    return dark ? const Color(0xFFFFFFFF) : const Color(0xFF000000);
   }
 
   Widget _pill(Widget child, bool hasLabel, double em, Color glow) {

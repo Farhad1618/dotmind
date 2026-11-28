@@ -4,13 +4,14 @@ import { classifyTool } from "../src/tools.ts";
 import { labelFor } from "../src/labels.ts";
 import { sceneFor, sceneKey } from "../src/scene.ts";
 import { CLASSIC_SCENES, LOOKS, LOOK_NAMES } from "../src/looks.ts";
-import { PATTERNS, SCENE_COLORS, SCENE_NAMES } from "../src/patterns.ts";
+import { PATTERNS, SCENE_COLORS, SCENE_DRIFT, SCENE_DRIFT_SECONDS, SCENE_NAMES } from "../src/patterns.ts";
 import { SHAPES, traceCell } from "../src/shapes.ts";
 import { drawMatrix } from "../src/mount.ts";
 import { DotRenderer } from "../src/renderer.ts";
+import { ActivityTracker } from "../src/tracker.ts";
 import type { Activity, SceneName } from "../src/types.ts";
 
-const NEW_SCENES: SceneName[] = ["neural", "magnifier", "glyph", "sort", "rocket", "verified", "bug", "blocks", "scan"];
+const NEW_SCENES: SceneName[] = ["neural", "magnifier", "glyph", "sort", "rocket", "verified", "bug", "blocks", "scan", "lines", "fork", "spiral"];
 
 test("new tool kinds are recognised without changing older ones", () => {
   const cases: Record<string, string> = {
@@ -115,7 +116,7 @@ test("every look covers every state with a real scene", () => {
       assert.ok(SCENE_NAMES.includes(sceneFor(activity, look)), `${look} ${key}`);
     }
   }
-  assert.equal(LOOKS.pixel.shape, "square");
+  assert.equal(LOOKS.pixel.shape, "squircle");
   assert.equal(LOOKS.icons.shape, "dot");
   assert.equal(LOOKS.icons.aura, true);
   assert.equal(LOOKS.classic.aura, false);
@@ -132,6 +133,7 @@ test("scene overrides beat the look table", () => {
 test("shape geometry matches the spec", () => {
   assert.deepEqual(SHAPES.dot, { size: 0.68, corner: 0.5, base: 0.14 });
   assert.deepEqual(SHAPES.square, { size: 0.8, corner: 0.22, base: 0.2 });
+  assert.deepEqual(SHAPES.squircle, { size: 0.8, corner: 0.2237, base: 0.2 });
 });
 
 function recordingContext() {
@@ -146,6 +148,7 @@ function recordingContext() {
     moveTo: () => calls.push("move"),
     arc: () => calls.push("arc"),
     arcTo: () => calls.push("arcTo"),
+    bezierCurveTo: () => calls.push("bezier"),
     closePath: () => calls.push("close"),
     fill() {
       fills.push(String(this.fillStyle));
@@ -155,7 +158,7 @@ function recordingContext() {
 }
 
 test("drawMatrix draws dots as arcs and squares as rounded rectangles", () => {
-  for (const shape of ["dot", "square"] as const) {
+  for (const shape of ["dot", "square", "squircle"] as const) {
     const { ctx, calls, fills } = recordingContext();
     const r = new DotRenderer("verified");
     r.step(1);
@@ -163,9 +166,60 @@ test("drawMatrix draws dots as arcs and squares as rounded rectangles", () => {
     assert.ok(fills.length > 1, `${shape} draws lit cells`);
     assert.ok(fills[0].endsWith(`,${SHAPES[shape].base})`), fills[0]);
     if (shape === "dot") assert.equal(calls.filter((c) => c === "arcTo").length, 0);
+    else if (shape === "squircle") assert.ok(calls.filter((c) => c === "bezier").length >= 64 * 4);
     else assert.ok(calls.filter((c) => c === "arcTo").length >= 64 * 4);
   }
   const { ctx, calls } = recordingContext();
   traceCell(ctx, 10, 10, 4, "square");
   assert.deepEqual(calls, ["move", "arcTo", "arcTo", "arcTo", "arcTo", "close"]);
+});
+
+test("a squircle cell is four curves between the edge midpoints", () => {
+  const { ctx, calls } = recordingContext();
+  traceCell(ctx, 10, 10, 4, "squircle");
+  assert.deepEqual(calls, ["move", "bezier", "bezier", "bezier", "bezier", "close"]);
+});
+
+test("reasoning and memory have their own state, label and scene", () => {
+  assert.equal(labelFor({ phase: "reasoning" }), "Reasoning");
+  assert.equal(sceneFor({ phase: "reasoning" }), "fork");
+  assert.equal(labelFor({ phase: "tool", kind: "memory" }), "Remembering");
+  assert.equal(sceneFor({ phase: "tool", kind: "memory" }), "spiral");
+  assert.equal(sceneFor({ phase: "tool", kind: "file" }, "pixel"), "lines");
+  assert.equal(sceneFor({ phase: "tool", kind: "file" }), "pages");
+  for (const name of ["memory", "save_memory", "memory_search", "recallFacts", "remember_user"]) {
+    assert.equal(classifyTool(name), "memory", name);
+  }
+  const tracker = new ActivityTracker();
+  tracker.pushAll([{ type: "start" }, { type: "reasoning", chars: 40 }]);
+  assert.deepEqual(tracker.activity, { phase: "reasoning", progress: 40 });
+  tracker.push({ type: "thinking", chars: 2 });
+  assert.equal(tracker.activity.phase, "thinking");
+});
+
+test("the bug never holds still", () => {
+  let last = "";
+  for (let t = 0.01; t < 12.6; t += 0.2) {
+    const out = new Float32Array(64);
+    PATTERNS.bug(t, out, { energy: 0.8, progress: 0 });
+    const frame = [...out].map((v) => v.toFixed(2)).join();
+    assert.notEqual(frame, last, `frame at ${t.toFixed(2)} repeats the one before`);
+    last = frame;
+  }
+});
+
+test("a drifting scene moves between its two colours and an override stays put", () => {
+  assert.deepEqual(SCENE_DRIFT.bug, [70, 220, 130]);
+  const r = new DotRenderer("bug");
+  assert.deepEqual(r.color(), [...SCENE_COLORS.bug]);
+  let elapsed = 0;
+  while (elapsed < SCENE_DRIFT_SECONDS / 2) {
+    r.step(0.01);
+    elapsed += 0.01 * (0.6 + 0.6 * r.level);
+  }
+  const mid = r.color();
+  assert.ok(Math.abs(mid[1] - 220) < 2, String(mid));
+  const fixed = new DotRenderer("bug", [10, 20, 30]);
+  fixed.step(1.5);
+  assert.deepEqual(fixed.color(), [10, 20, 30]);
 });

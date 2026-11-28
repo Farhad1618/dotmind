@@ -24,7 +24,7 @@ public struct OpenAIResponsesTranslator: EventTranslator {
         case "response.output_item.done":
             return event.item.map(Self.itemDone) ?? []
         case "response.reasoning_summary_text.delta", "response.reasoning_text.delta":
-            return [.thinking(chars: event.delta.jsLength)]
+            return [.reasoning(chars: event.delta.jsLength)]
         case "response.output_text.delta", "response.refusal.delta":
             return [.text(chars: event.delta.jsLength)]
         case "response.function_call_arguments.delta",
@@ -43,7 +43,7 @@ public struct OpenAIResponsesTranslator: EventTranslator {
 
     private static func itemAdded(_ item: OpenAIResponsesEvent.Item) -> [AgentEvent] {
         switch item.type {
-        case "reasoning": return [.thinking()]
+        case "reasoning": return [.reasoning()]
         case "message": return [.text(chars: 0)]
         case "mcp_approval_request": return [.approval(name: item.name, id: item.id)]
         default:

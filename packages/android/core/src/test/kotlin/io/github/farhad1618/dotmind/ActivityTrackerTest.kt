@@ -27,6 +27,15 @@ class ActivityTrackerTest {
     }
 
     @Test
+    fun reasoningMovesToItsPhaseAndAddsProgress() {
+        val tracker = ActivityTracker()
+        tracker.pushAll(listOf(AgentEvent.Start, AgentEvent.Reasoning(30), AgentEvent.Thinking(5)))
+        assertEquals(Activity(Phase.THINKING, progress = 35), tracker.current)
+        tracker.push(AgentEvent.Reasoning(10))
+        assertEquals(Activity(Phase.REASONING, progress = 45), tracker.current)
+    }
+
+    @Test
     fun aTurnThatStopsToRunAClientToolStaysOnThatTool() {
         val tracker = ActivityTracker()
         tracker.pushAll(listOf(AgentEvent.Start, AgentEvent.Tool("run_sql", "x"), AgentEvent.Finish(pendingTools = true)))

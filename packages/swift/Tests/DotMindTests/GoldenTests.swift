@@ -47,6 +47,29 @@ final class GoldenTests: XCTestCase {
         }
     }
 
+    func testDriftingSceneColorsMatchTheReference() throws {
+        XCTAssertFalse(fixture.colors.isEmpty)
+        for entry in fixture.colors {
+            let scene = try XCTUnwrap(SceneName(rawValue: entry.scene), entry.scene)
+            let drift = try XCTUnwrap(scene.drift, entry.scene)
+            let color = sceneColor(scene.defaultColor, drift: drift, at: entry.t)
+            for (actual, expected) in zip([color.red, color.green, color.blue], entry.rgb) {
+                XCTAssertEqual(actual, expected, accuracy: fixture.tolerance, "\(entry.scene) t=\(entry.t)")
+            }
+        }
+        XCTAssertEqual(Set(fixture.colors.map(\.scene)), Set(SceneName.allCases.filter { $0.drift != nil }.map(\.rawValue)))
+    }
+
+    func testTheRendererDriftsTheDefaultColorUnlessThePaletteOverridesIt() {
+        var renderer = DotRenderer(scene: .bug)
+        XCTAssertEqual(renderer.color, SceneName.bug.defaultColor)
+        renderer.step(2.5)
+        XCTAssertNotEqual(renderer.color, SceneName.bug.defaultColor)
+        var custom = DotRenderer(scene: .bug, color: SceneName.bug.defaultColor)
+        custom.step(2.5)
+        XCTAssertEqual(custom.color, SceneName.bug.defaultColor)
+    }
+
     func testEnergyFollowsTheProgressRateLikeTheReference() {
         var renderer = DotRenderer(scene: .type)
         var progress = 0.0

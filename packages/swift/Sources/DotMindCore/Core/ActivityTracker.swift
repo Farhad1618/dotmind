@@ -28,6 +28,8 @@ public final class ActivityTracker: ObservableObject {
             set(Activity(phase: .thinking, progress: progress))
         case let .thinking(chars):
             set(Activity(phase: .thinking, progress: progress + chars))
+        case let .reasoning(chars):
+            set(Activity(phase: .reasoning, progress: progress + chars))
         case let .tool(name, id):
             if let id, !id.isEmpty { open(id, name) }
             set(Activity(phase: .tool, tool: name, kind: kind(of: name), progress: progress))

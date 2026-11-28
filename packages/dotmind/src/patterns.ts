@@ -1,6 +1,6 @@
-import { C, GRID, TAU, at, bitmap, clamp, fillCells, hash, trail, wrapAngle, type Cell } from "./grid.ts";
+import { C, GRID, TAU, at, bitmap, clamp, fillCells, hash, light, mod, trail, wrapAngle, type Cell } from "./grid.ts";
 import { ICON_COLORS, ICON_PATTERNS } from "./icon-patterns.ts";
-import { PIXEL_COLORS, PIXEL_PATTERNS } from "./pixel-patterns.ts";
+import { PIXEL_COLORS, PIXEL_DRIFT, PIXEL_PATTERNS } from "./pixel-patterns.ts";
 import type { ClassicScene, Pattern, RGB, SceneName } from "./types.ts";
 
 export { GRID };
@@ -25,6 +25,37 @@ const SERPENT: Cell[] = (() => {
   for (let y = 7; y >= 0; y--) p.push([0, y]);
   return p;
 })();
+
+const FORK: ReadonlyArray<readonly [number, number, number]> = [
+  [3, 7, 0], [4, 7, 0], [3, 6, 1], [4, 6, 1], [3, 5, 2], [4, 5, 2],
+  [2, 4, 3], [5, 4, 3], [1, 3, 4], [6, 3, 4], [1, 2, 5], [6, 2, 5],
+  [0, 1, 6], [2, 1, 6], [5, 1, 6], [7, 1, 6], [0, 0, 7], [2, 0, 7], [5, 0, 7], [7, 0, 7],
+];
+const FORK_STEP = 0.14;
+const FORK_GROWN = 11;
+const FORK_CYCLE = 14;
+
+const SPIRAL: Cell[] = (() => {
+  const p: Cell[] = [];
+  let x0 = 0;
+  let y0 = 0;
+  let x1 = 7;
+  let y1 = 7;
+  while (x0 <= x1 && y0 <= y1) {
+    for (let x = x0; x <= x1; x++) p.push([x, y0]);
+    for (let y = y0 + 1; y <= y1; y++) p.push([x1, y]);
+    for (let x = x1 - 1; x >= x0; x--) p.push([x, y1]);
+    for (let y = y1 - 1; y > y0; y--) p.push([x0, y]);
+    x0++;
+    y0++;
+    x1--;
+    y1--;
+  }
+  return p;
+})();
+const SPIRAL_STEP = 0.045;
+const SPIRAL_TAIL = 10;
+const SPIRAL_REST = 12;
 
 const CODE = bitmap([
   "........",
@@ -265,6 +296,31 @@ const CLASSIC_PATTERNS: Record<ClassicScene, Pattern> = {
       }
     }
   },
+
+  fork(t, o) {
+    o.fill(0);
+    const g = mod(t / FORK_STEP, FORK_CYCLE);
+    const front = Math.floor(g);
+    const fade = g >= FORK_GROWN ? (FORK_CYCLE - g) / (FORK_CYCLE - FORK_GROWN) : 1;
+    for (const [x, y, d] of FORK) {
+      if (d > front) continue;
+      const v = d === front ? 1.4 : 0.5 + 0.35 * (0.5 + 0.5 * Math.sin(t * 5 - d * 0.9));
+      o[at(x, y)] = v * fade;
+    }
+  },
+
+  spiral(t, o) {
+    o.fill(0);
+    const head = Math.floor(mod(t / SPIRAL_STEP, SPIRAL.length + SPIRAL_REST));
+    const rest = head - SPIRAL.length;
+    fillCells(o, CENTER, rest >= 0 ? 0.2 + 1.2 * (1 - rest / SPIRAL_REST) : 0.2);
+    for (let k = 0; k < SPIRAL_TAIL; k++) {
+      const i = head - k;
+      if (i < 0 || i >= SPIRAL.length) continue;
+      const [x, y] = SPIRAL[i];
+      light(o, x, y, k === 0 ? 1.4 : Math.pow(0.8, k) * 1.05);
+    }
+  },
 };
 
 const CLASSIC_COLORS: Record<ClassicScene, RGB> = {
@@ -285,10 +341,30 @@ const CLASSIC_COLORS: Record<ClassicScene, RGB> = {
   orbit: [61, 123, 255],
   serpent: [154, 107, 255],
   pulse: [255, 122, 26],
+  fork: [168, 120, 255],
+  spiral: [236, 84, 200],
 };
 
 export const PATTERNS: Record<SceneName, Pattern> = { ...CLASSIC_PATTERNS, ...ICON_PATTERNS, ...PIXEL_PATTERNS };
 
 export const SCENE_COLORS: Record<SceneName, RGB> = { ...CLASSIC_COLORS, ...ICON_COLORS, ...PIXEL_COLORS };
+
+export const SCENE_DRIFT: Partial<Record<SceneName, RGB>> = { ...PIXEL_DRIFT };
+
+export const SCENE_DRIFT_SECONDS = 5;
+
+export function sceneColor(
+  color: RGB,
+  drift: RGB | undefined,
+  t: number,
+  out: [number, number, number] = [0, 0, 0],
+): [number, number, number] {
+  const k = drift ? 0.5 - 0.5 * Math.cos((t * TAU) / SCENE_DRIFT_SECONDS) : 0;
+  const to = drift ?? color;
+  out[0] = color[0] + (to[0] - color[0]) * k;
+  out[1] = color[1] + (to[1] - color[1]) * k;
+  out[2] = color[2] + (to[2] - color[2]) * k;
+  return out;
+}
 
 export const SCENE_NAMES = Object.keys(PATTERNS) as SceneName[];

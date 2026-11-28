@@ -57,6 +57,36 @@ void main() {
     }
   });
 
+  test('every drifting scene follows the golden colours', () {
+    final entries = golden.section('colors');
+    expect(entries, isNotEmpty);
+    for (final entry in entries) {
+      final scene = sceneNamed(entry['scene']);
+      final t = (entry['t']! as num).toDouble();
+      final expected = numbers(entry['rgb']);
+      final color = driftedColor(sceneColor(scene), sceneDrift(scene), t);
+      final reason = '${scene.name}@$t';
+      expect(color.r, closeTo(expected[0], tolerance), reason: reason);
+      expect(color.g, closeTo(expected[1], tolerance), reason: reason);
+      expect(color.b, closeTo(expected[2], tolerance), reason: reason);
+    }
+  });
+
+  test('the renderer drifts on the scene clock and a palette override turns it off', () {
+    final drifting = DotRenderer(Scene.bug);
+    final fixed = DotRenderer(Scene.bug, const Rgb(72, 164, 255));
+    fixed.show(Scene.bug, color: const Rgb(72, 164, 255));
+    expect(drifting.color(), sceneColor(Scene.bug));
+    final out = Float64List(3);
+    for (var i = 0; i < 150; i++) {
+      drifting.step(1 / 60);
+      fixed.step(1 / 60);
+    }
+    drifting.writeColor(out);
+    expect(out[1], greaterThan(164));
+    expect(fixed.color(), const Rgb(72, 164, 255));
+  });
+
   test('the energy curve and sampled frames match the reference', () {
     final samples = golden.section('energy');
     expect(samples, hasLength(12));

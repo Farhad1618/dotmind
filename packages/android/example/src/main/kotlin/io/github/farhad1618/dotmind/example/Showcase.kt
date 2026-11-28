@@ -50,6 +50,7 @@ import io.github.farhad1618.dotmind.Phase
 import io.github.farhad1618.dotmind.Scene
 import io.github.farhad1618.dotmind.classifyTool
 import io.github.farhad1618.dotmind.compose.DotMind
+import io.github.farhad1618.dotmind.compose.DotMindDefaults
 import io.github.farhad1618.dotmind.compose.rememberActivityTracker
 import io.github.farhad1618.dotmind.labelFor
 import kotlinx.coroutines.delay
@@ -61,6 +62,7 @@ private data class Sample(val phase: Phase, val tool: String? = null) {
 
 private val States = listOf(
     Sample(Phase.THINKING),
+    Sample(Phase.REASONING),
     Sample(Phase.TOOL, "web_search"),
     Sample(Phase.TOOL, "web_fetch"),
     Sample(Phase.TOOL, "bash"),
@@ -70,6 +72,7 @@ private val States = listOf(
     Sample(Phase.TOOL, "translate_text"),
     Sample(Phase.TOOL, "deploy_service"),
     Sample(Phase.TOOL, "debugger_step"),
+    Sample(Phase.TOOL, "memory_search"),
     Sample(Phase.TOOL, "get_weather"),
     Sample(Phase.WRITING),
     Sample(Phase.WAITING, "deploy_config"),
@@ -97,6 +100,7 @@ private val PixelScenes = listOf(
     LookScene(Scene.BUG, "Debugging"),
     LookScene(Scene.BLOCKS, "Running code"),
     LookScene(Scene.SCAN, "Searching"),
+    LookScene(Scene.LINES, "Reading files"),
 )
 
 private const val LOG_LINES = 6
@@ -209,7 +213,7 @@ private fun LiveStage(look: Look) {
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         BasicText("LIVE AGENT TURN", style = Tokens.Eyebrow)
-        DotMind(tracker, size = 56.dp, textStyle = Tokens.HeroLabel, look = look)
+        DotMind(tracker, size = 56.dp, textStyle = Tokens.HeroLabel, look = look, colors = DotMindDefaults.bareColors(dark = true))
         StepChips(tracker)
         EventLog(log)
     }
@@ -296,7 +300,7 @@ private fun StateList(look: Look) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                DotMind(sample.activity, size = 30.dp, textStyle = Tokens.RowLabel, look = look)
+                DotMind(sample.activity, size = 30.dp, textStyle = Tokens.RowLabel, look = look, colors = DotMindDefaults.bareColors(dark = true))
                 BasicText(
                     text = sample.caption,
                     style = Tokens.Caption.copy(textAlign = TextAlign.End),
@@ -320,7 +324,15 @@ private fun LookRow(title: String, look: Look, scenes: List<LookScene>) {
         ) {
             for (item in scenes) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    DotMind(Phase.THINKING, size = 40.dp, scene = item.scene, label = item.label, look = look, textStyle = Tokens.RowLabel)
+                    DotMind(
+                        Phase.THINKING,
+                        size = 40.dp,
+                        scene = item.scene,
+                        label = item.label,
+                        look = look,
+                        textStyle = Tokens.RowLabel,
+                        colors = DotMindDefaults.bareColors(dark = true),
+                    )
                     BasicText(item.scene.id, style = Tokens.Caption)
                 }
             }
