@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/hero.gif" alt="The dotmind matrix following a Claude turn: thinking, searching, running code, reading files, writing, done" width="800">
+  <img src="docs/hero.webp" alt="The dotmind matrix following a Claude turn: thinking, searching, running code, reading files, writing, done" width="800">
 </p>
 
 <h1 align="center">dotmind</h1>
